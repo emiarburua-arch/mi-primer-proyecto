@@ -30,3 +30,14 @@ Precisiones (respuestas 1a–1g):
 3. Primer cierre > b → módulo **confirmado**.
 4. El impulso sigue hasta la primera vela que cierra roja; d = cierre más alto del impulso.
 5. Nuevo a = c, nuevo b = d. Volver al paso 2.
+
+### Validación con gráfico (02/12/2026)
+El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
+- Alcista: módulos 1-2-3(-4), 3-4-5(-6), 5-6-7(-8). Las velas rojas y verdes mezcladas dentro de una
+  corrección (2→3, 4→5) son **la misma corrección** hasta que un impulso cierre por encima del b anterior.
+- Giro: 8→9 es la corrección alcista y a la vez el **primer impulso bajista**; 9→10 corrección bajista
+  (no supera 8); 10→11 cierra por debajo de 9 → **módulo bajista confirmado** (a=8, b=9, c=10, d=11).
+- El módulo bajista es el espejo exacto del alcista.
+
+Pendiente: 1k (¿cambio de estructura = cerrar bajo el PC alcista **y** confirmar módulo bajista?),
+1h (b tras anulación), 1i (vela sin color), temporalidad del ejemplo.
