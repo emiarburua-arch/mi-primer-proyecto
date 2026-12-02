@@ -39,5 +39,12 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
   (no supera 8); 10→11 cierra por debajo de 9 → **módulo bajista confirmado** (a=8, b=9, c=10, d=11).
 - El módulo bajista es el espejo exacto del alcista.
 
-Pendiente: 1k (¿cambio de estructura = cerrar bajo el PC alcista **y** confirmar módulo bajista?),
-1h (b tras anulación), 1i (vela sin color), temporalidad del ejemplo.
+### Estados de la estructura (respuesta 1k)
+- Para que haya estructura (alcista o bajista) hace falta **al menos un módulo mínimo** confirmado en esa dirección.
+- Si se **rompe (cierre) el punto de control** de la estructura vigente y todavía no hay un módulo mínimo
+  en la dirección contraria → **sin estructura definida**.
+- Máquina de estados: EA → (cierre bajo el PC alcista) → SIN ESTRUCTURA → (módulo bajista confirmado) → EB.
+  (y el espejo para EB → EA).
+
+Pendiente: operativa sin estructura; si un módulo contrario puede confirmarse antes de romper el PC;
+si el módulo contrario puede usar puntos previos a la rotura (como 8-9-10-11); 1h; 1i; temporalidad.
