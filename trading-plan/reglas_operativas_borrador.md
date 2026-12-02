@@ -12,4 +12,21 @@ Notas de la entrevista con el trader para definir cada regla de forma objetiva
 - **Bajista:** simétrico (pendiente de confirmar).
 - **Una sola vela cerrada** puede ser un impulso o una corrección. Solo cuentan velas cerradas.
 
-Pendiente de precisar: ver preguntas 1a–1g en la conversación.
+Precisiones (respuestas 1a–1g):
+- **Todo se mide con cierres** de vela (no mechas).
+- **Superar b** = una vela **cierra** por encima de b. **Perforar a** = una vela **cierra** por debajo de a.
+- **Fin del impulso (alcista):** la primera vela que cierra **roja** *después* de que el impulso haya
+  roto (cerrado por encima de) el máximo anterior. Las velas rojas que aparecen **antes** de romper el
+  máximo anterior **no** terminan el impulso. Un impulso es una seguidilla de velas que rompen el
+  máximo anterior, aunque haya alguna roja en medio.
+- **Si la corrección cierra por debajo de a:** el módulo se anula y el cierre más bajo pasa a ser el nuevo a.
+- **Punto c = punto de control (PC)**: es el pivote que se protege con el stop y con el trailing.
+- **Encadenamiento:** al confirmarse el módulo, **c pasa a ser el nuevo a** y **d el nuevo b**.
+- Velas interiores / doji: se tratan solo por su color y su cierre (ver 1a).
+
+### Algoritmo propuesto (alcista) — pendiente de validar con el ejemplo numérico
+1. Se conocen a y b (cierres).
+2. Mientras no haya un cierre > b: c = cierre más bajo desde b. Si algún cierre < a → módulo anulado (nuevo a = ese cierre más bajo).
+3. Primer cierre > b → módulo **confirmado**.
+4. El impulso sigue hasta la primera vela que cierra roja; d = cierre más alto del impulso.
+5. Nuevo a = c, nuevo b = d. Volver al paso 2.
