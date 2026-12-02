@@ -46,5 +46,15 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 - Máquina de estados: EA → (cierre bajo el PC alcista) → SIN ESTRUCTURA → (módulo bajista confirmado) → EB.
   (y el espejo para EB → EA).
 
-Pendiente: operativa sin estructura; si un módulo contrario puede confirmarse antes de romper el PC;
-si el módulo contrario puede usar puntos previos a la rotura (como 8-9-10-11); 1h; 1i; temporalidad.
+- **Sin estructura definida no se opera.**
+- Para pasar a la estructura contraria hacen falta **las dos condiciones**: cierre que rompe el PC vigente
+  **y** un módulo mínimo confirmado en la nueva dirección (el módulo puede usar puntos anteriores a la rotura,
+  como 8-9-10-11 en el ejemplo). Interpretación: no importa cuál ocurra primero; la estructura cambia cuando
+  se cumplen ambas.
+- Desde "sin estructura" se puede volver a la misma dirección si se confirma un módulo nuevo en esa dirección.
+- Anular un módulo (cierre bajo a) equivale a romper el PC, porque en el encadenamiento a = PC.
+- Vela que cierra igual que abre: el trader dice que no es relevante. Criterio por defecto para el test:
+  no termina un impulso ni una corrección (se trata como neutra).
+- **Las reglas del módulo son iguales en todas las temporalidades (W1, M30, M3).**
+
+**Definición de módulo mínimo y estructura: CERRADA.**
