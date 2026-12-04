@@ -1,0 +1,18 @@
+{
+ "operaciones": 143,
+ "sesiones_con_operacion": 138,
+ "acierto": 0.434,
+ "esperanza_R": -0.038,
+ "margen95_R": 0.182,
+ "esperanza_bruta_R": -0.001,
+ "profit_factor": 0.92,
+ "neto_usd": -803.39,
+ "max_drawdown_usd": -2381.34,
+ "prob_pasar_evaluacion": 0.152,
+ "meses_positivos": "8/20",
+ "salidas": {
+  "stop": 60,
+  "time": 57,
+  "target": 26
+ }
+}
