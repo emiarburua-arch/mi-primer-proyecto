@@ -101,3 +101,10 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 - El stop es **siempre la distancia exacta del stop del día** (40 / 60 / 120 ticks) desde la entrada.
 - Targets sobre el stop del día: 2:1 y 3:1 (y el 3.er contrato a la apertura no rota − 1 tick).
 - Si el objetivo queda entre 2:1 y 3:1, **todos los contratos restantes** (2.º y 3.º) van al objetivo.
+
+### Giros (Wyckoff)
+- **SP (spring)**: solo alcista. **UT (upthrust)**: solo bajista. **Fll**: doble piso / doble techo (test de Wyckoff).
+- Referencia Wyckoff: el SP perfora el soporte y vuelve a cerrar dentro; el UT es el espejo; el test vuelve
+  al mínimo/máximo anterior, normalmente con menos volumen, sin superarlo.
+- Pendiente: versión exacta (perfora y cierra en la misma vela vs. cierra fuera y vuelve en N velas),
+  tolerancia y volumen del doble piso, gatillo de entrada, si se operan a favor y/o en contra de la E M30.
