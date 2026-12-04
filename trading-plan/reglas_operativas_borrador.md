@@ -58,3 +58,27 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 - **Las reglas del módulo son iguales en todas las temporalidades (W1, M30, M3).**
 
 **Definición de módulo mínimo y estructura: CERRADA.**
+
+### Desequilibrio W1
+- Se marca cuando se **confirma un módulo mínimo semanal** (cierre semanal por encima de b / por debajo en bajista).
+- Nivel = **apertura de la primera vela del impulso c→d** (la vela semanal siguiente a c).
+- Deja de valer cuando una **vela semanal cierra al otro lado**.
+- Se mantienen los **2 más cercanos por encima y los 2 más cercanos por debajo** del precio (si existen).
+
+### Aperturas cash (M30)
+- Apertura cash = **open de la vela M30 de las 9:30 de Nueva York** (15:30 CET).
+- **Rota** = una vela M30 **cierra** al otro lado. Una rotura el mismo día de su formación no cuenta.
+- **Testear** = alcanzar el nivel (tocarlo o perforarlo con la mecha) pero cerrar del mismo lado.
+- **Apertura de hoy**: con EA solo se toman largos con el precio por encima (cortos por debajo con EB).
+  También es el objetivo de las operaciones de giro, que deben darse sobre una apertura cash anterior no rota.
+
+### Hipótesis / filtro de recorrido
+- Con EA y el precio por debajo de la apertura de hoy: no se opera (espejo con EB).
+- **Filtro de recorrido**: el nivel objetivo debe dejar entrar **al menos el primer target** (R2) del stop del día.
+  (Pendiente: ¿R2 medido sobre el stop del día o sobre la distancia real del stop?)
+
+### Horario
+- El trader anota en **hora de Buenos Aires (UTC−3, sin horario de verano)**.
+- Ventana = 9:30–11:00 de Nueva York → **11:30–13:00 Buenos Aires** cuando EE. UU. está en horario de invierno
+  (noviembre–marzo) y **10:30–12:00** cuando está en horario de verano (marzo–noviembre).
+- Lectura del ATR M30: 1 h antes del cash → 10:30 BA (invierno EE. UU.) / 9:30 BA (verano EE. UU.).
