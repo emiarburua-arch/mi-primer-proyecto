@@ -90,10 +90,19 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 ## Ronda 2 — Patrones en M3
 
 ### ESTRUC (estructura)
+- La corrección d→e solo debe **no cerrar más allá de c** (el nuevo a); no hay otro límite.
 - Requiere un **módulo mínimo M3 confirmado** (a-b-c-d) **en la misma dirección que la estructura M30**.
 - La entrada se busca **al inicio del impulso siguiente E→F**: tras la corrección d→e, con el gatillo (VC o FV).
 
 ### FACIL (facilidad)
 - Ej. alcista: tras un impulso bajista, empieza un impulso alcista con **al menos 3 velas** que sean
   **al menos el triple** que las velas del último impulso bajista.
-- Pendiente: cómo se mide el tamaño, si son consecutivas, dónde se entra.
+- Tamaño = **cuerpo** de la vela (|cierre − apertura|).
+- **Cada una** de las ≥3 velas debe tener un cuerpo ≥ **3 × el cuerpo de la vela más grande** del impulso anterior.
+- Las velas deben ser **consecutivas y todas a favor** (verdes en alcista).
+- Ese movimiento es el **a→b**; tras la corrección b→c se entra **al inicio de c→d** con el gatillo.
+
+## Stop y targets (respuestas 22–23)
+- El stop es **siempre la distancia exacta del stop del día** (40 / 60 / 120 ticks) desde la entrada.
+- Targets sobre el stop del día: 2:1 y 3:1 (y el 3.er contrato a la apertura no rota − 1 tick).
+- Si el objetivo queda entre 2:1 y 3:1, **todos los contratos restantes** (2.º y 3.º) van al objetivo.
