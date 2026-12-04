@@ -118,4 +118,17 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
   - Entre los dos mínimos: **máximo 1 hora** (20 velas M3).
 - **Entrada en giros**: con el gatillo (VC o FV) al inicio del impulso, **siempre que el precio haya vuelto
   del nivel testeado** (esté de nuevo del lado correcto).
-- Pendiente: si los giros se operan solo contra la E M30 o también a favor (pregunta 17).
+- **SP/UT requiere dos testeos**: (1) una perforación (cierre al otro lado y vuelta) y (2) un segundo testeo que
+  **toca** el mismo nivel o lo **perfora de nuevo y vuelve a entrar**. Después se busca el gatillo.
+- **Los giros (SP, UT, Fll) se operan solo CONTRA la estructura M30**, en aperturas cash no rotas o
+  desequilibrios W1, con **objetivo la apertura de la sesión cash de hoy**.
+- La operativa A FAVOR de la estructura M30 es solo por **ESTRUC**.
+
+## Gatillos y orden (respuestas 18–20, 29)
+- **FV (falta de volumen)**: vela **en contra** del movimiento buscado (roja en un largo) con **menos volumen
+  que cada una de las dos velas anteriores**.
+- **VC (vela de confirmación)**: la **primera vela que cierra a favor** (verde en un largo) después de la corrección.
+- **Orden**: 1 tick por encima del **máximo (mecha)** de la vela gatillo (por debajo del mínimo en cortos).
+  Si **no se ejecuta en la vela siguiente, se cancela**.
+- **Pivote dentro del stop**: el pivote (c, o el extremo del SP/UT/Fll) debe quedar dentro del stop del día.
+  Si no, no se entra: se espera a que el precio avance y forme una **nueva corrección**.
