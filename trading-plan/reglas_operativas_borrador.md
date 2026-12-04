@@ -132,3 +132,19 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
   Si **no se ejecuta en la vela siguiente, se cancela**.
 - **Pivote dentro del stop**: el pivote (c, o el extremo del SP/UT/Fll) debe quedar dentro del stop del día.
   Si no, no se entra: se espera a que el precio avance y forme una **nueva corrección**.
+
+### Detalles SP/UT (42–43)
+- Entre la perforación y el segundo testeo: **máximo 1 hora**.
+- "Tocar el mismo nivel": vale quedarse cerca, a **≤ 2 % del rango de la sesión cash** hasta ese momento.
+
+## Ronda 3 — Gestión y casos límite
+- **Break-even**: cuando sale el 1.er contrato, el stop de los demás pasa a la entrada.
+- **Trailing**: luego el stop se mueve al **pivote c de cada nuevo módulo M3 confirmado**, con **1 tick de margen**.
+- **Última entrada**: hasta **1 minuto antes de cumplirse 2 horas desde la apertura cash** (11:29 NY).
+  (Cambia la ventana del plan de 90 min a 2 h; pendiente: hora de cierre obligatorio.)
+- **Noticias**: no se entra desde 3 min antes. El mercado está **estabilizado** cuando el rango medio (ticks)
+  de las velas M3 posteriores a la noticia vuelve a ser como el de antes, **hasta un 20 % mayor como máximo**.
+- **Pérdida diaria**: si una operación completa ($150) superaría los −$300 del día, **no se entra**.
+- **Una sola operación abierta** a la vez.
+- Tras un stop, **no se reentra en el mismo patrón**: hay que esperar un patrón nuevo.
+- Datos: el trader tiene algunos datos de NinjaTrader para pasar.
