@@ -109,7 +109,8 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 - **SP / UT**: es un **conjunto de velas** (corrige la respuesta inicial "a", validado con captura 04/12/2026):
   el precio **cierra al otro lado del nivel** durante una o varias velas M3 y después **vuelve a cerrar del
   lado original** (SP: cierra por debajo y vuelve a cerrar por encima; UT: espejo).
-  Pendiente: tiempo máximo fuera del nivel y profundidad máxima.
+  - Tiempo máximo cerrando al otro lado: **1 hora (20 velas M3)**. Pasado ese tiempo el nivel cuenta como roto.
+  - Profundidad máxima: **15 % del rango de la sesión cash del día hasta ese momento**.
 - **Fll (doble piso, alcista)**: el precio llega al nivel y rebota; vuelve a bajar y hace un segundo mínimo
   **sin cerrar por debajo del primero**. Espejo = doble techo.
   - El segundo mínimo debe quedar a **≤ 15 % del rango de la sesión cash del día hasta ese momento** del primero.
