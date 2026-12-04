@@ -106,5 +106,13 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 - **SP (spring)**: solo alcista. **UT (upthrust)**: solo bajista. **Fll**: doble piso / doble techo (test de Wyckoff).
 - Referencia Wyckoff: el SP perfora el soporte y vuelve a cerrar dentro; el UT es el espejo; el test vuelve
   al mínimo/máximo anterior, normalmente con menos volumen, sin superarlo.
-- Pendiente: versión exacta (perfora y cierra en la misma vela vs. cierra fuera y vuelve en N velas),
-  tolerancia y volumen del doble piso, gatillo de entrada, si se operan a favor y/o en contra de la E M30.
+- **SP / UT**: una **sola vela M3** perfora el nivel con la mecha y **cierra de vuelta** del lado original
+  (SP: perfora por debajo y cierra por encima; UT: espejo).
+- **Fll (doble piso, alcista)**: el precio llega al nivel y rebota; vuelve a bajar y hace un segundo mínimo
+  **sin cerrar por debajo del primero**. Espejo = doble techo.
+  - El segundo mínimo debe quedar a **≤ 15 % del rango de la sesión cash del día hasta ese momento** del primero.
+  - **Sin requisito de volumen.**
+  - Entre los dos mínimos: **máximo 1 hora** (20 velas M3).
+- **Entrada en giros**: con el gatillo (VC o FV) al inicio del impulso, **siempre que el precio haya vuelto
+  del nivel testeado** (esté de nuevo del lado correcto).
+- Pendiente: si los giros se operan solo contra la E M30 o también a favor (pregunta 17).
