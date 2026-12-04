@@ -75,10 +75,25 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 ### Hipótesis / filtro de recorrido
 - Con EA y el precio por debajo de la apertura de hoy: no se opera (espejo con EB).
 - **Filtro de recorrido**: el nivel objetivo debe dejar entrar **al menos el primer target** (R2) del stop del día.
-  (Pendiente: ¿R2 medido sobre el stop del día o sobre la distancia real del stop?)
+- **R se mide sobre el stop del día** (fijado antes de la sesión por ATR), no sobre la distancia real.
+  Ej.: stop del día 60 ticks → 2:1 = 120 ticks, 3:1 = 180 ticks desde la entrada.
+- Si el objetivo (apertura no rota / desequilibrio W1) está **antes del 2:1** → no se entra.
+- Si el objetivo está entre 2:1 y 3:1 (ej. 2,5:1) → el contrato del 2:1 sale en 2:1 y el del 3:1 se
+  coloca **justo en el objetivo** (2,5:1).
 
 ### Horario
 - El trader anota en **hora de Buenos Aires (UTC−3, sin horario de verano)**.
 - Ventana = 9:30–11:00 de Nueva York → **11:30–13:00 Buenos Aires** cuando EE. UU. está en horario de invierno
   (noviembre–marzo) y **10:30–12:00** cuando está en horario de verano (marzo–noviembre).
 - Lectura del ATR M30: 1 h antes del cash → 10:30 BA (invierno EE. UU.) / 9:30 BA (verano EE. UU.).
+
+## Ronda 2 — Patrones en M3
+
+### ESTRUC (estructura)
+- Requiere un **módulo mínimo M3 confirmado** (a-b-c-d) **en la misma dirección que la estructura M30**.
+- La entrada se busca **al inicio del impulso siguiente E→F**: tras la corrección d→e, con el gatillo (VC o FV).
+
+### FACIL (facilidad)
+- Ej. alcista: tras un impulso bajista, empieza un impulso alcista con **al menos 3 velas** que sean
+  **al menos el triple** que las velas del último impulso bajista.
+- Pendiente: cómo se mide el tamaño, si son consecutivas, dónde se entra.
