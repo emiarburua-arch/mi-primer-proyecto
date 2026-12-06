@@ -18,14 +18,15 @@ for idx in map(int, sys.argv[1:]):
     t = df.iloc[idx]
     d = pd.Timestamp(t.fecha).date()
     day = m3[(m3.ny.dt.date == d) & (m3.ny.dt.hour * 60 + m3.ny.dt.minute >= 8 * 60 + 30)
-             & (m3.ny.dt.hour * 60 + m3.ny.dt.minute < 11 * 60 + 33)]
-    fig, ax = plt.subplots(figsize=(13, 6.5), dpi=110)
+             & (m3.ny.dt.hour * 60 + m3.ny.dt.minute < max(11 * 60 + 33, int(t.hora_salida_NY[:2]) * 60 + int(t.hora_salida_NY[3:]) + 15))]
+    fig, ax = plt.subplots(figsize=(15, 6.5), dpi=110)
     for x, r in enumerate(day.itertuples()):
         col = "#2ca02c" if r.close > r.open else ("#d62728" if r.close < r.open else "#777")
         ax.vlines(x, r.low, r.high, color=col, lw=0.8)
         ax.add_patch(plt.Rectangle((x - 0.35, min(r.open, r.close)), 0.7, max(abs(r.close - r.open), 0.05), color=col))
     times = list(day.ny.dt.strftime("%H:%M"))
-    ax.set_xticks(range(0, len(times), 5)); ax.set_xticklabels(times[::5], rotation=45, fontsize=8)
+    step = max(5, len(times) // 25)
+    ax.set_xticks(range(0, len(times), step)); ax.set_xticklabels(times[::step], rotation=45, fontsize=8)
     cash = times.index("09:30") if "09:30" in times else 0
     ax.axvline(cash, color="#888", ls=":", lw=1)
     op = day.iloc[cash].open

@@ -141,7 +141,9 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
 - **Break-even**: cuando sale el 1.er contrato, el stop de los demás pasa a la entrada.
 - **Trailing**: luego el stop se mueve al **pivote c de cada nuevo módulo M3 confirmado**, con **1 tick de margen**.
 - **Última entrada**: hasta **1 minuto antes de cumplirse 2 horas desde la apertura cash** (11:29 NY).
-  (Cambia la ventana del plan de 90 min a 2 h; pendiente: hora de cierre obligatorio.)
+  (Cambia la ventana del plan de 90 min a 2 h.)
+- **Una vez dentro, la operación se gestiona sola** (stop, targets, BE, trailing) aunque termine la ventana.
+  **Cierre forzoso a las 17:00 de Buenos Aires** (= 20:00 UTC; 15:00 NY en invierno de EE. UU., 16:00 NY en verano).
 - **Noticias**: no se entra desde 3 min antes. El mercado está **estabilizado** cuando el rango medio (ticks)
   de las velas M3 posteriores a la noticia vuelve a ser como el de antes, **hasta un 20 % mayor como máximo**.
 - **Pérdida diaria**: si una operación completa ($150) superaría los −$300 del día, **no se entra**.

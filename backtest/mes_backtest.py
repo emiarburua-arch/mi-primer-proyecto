@@ -484,7 +484,8 @@ def run(minutes, weekly, use_news=True, verbose=False):
             tr.trig_time = r.Index
             tr_conf.clear()
             in_trade = tr
-            end_ts = pd.Timestamp.combine(d_ny, dt.time(11, 30)).tz_localize(NY).tz_convert("UTC")
+            # cierre forzoso a las 17:00 de Buenos Aires (UTC-3 fijo) = 20:00 UTC
+            end_ts = pd.Timestamp.combine(d_ny, dt.time(20, 0)).tz_localize("UTC")
             # simulamos minuto a minuto; los trailing se alimentan en el bucle M3 siguiente,
             # así que pre-calculamos las confirmaciones M3 futuras hasta el cierre
             fut = Structure(); fut.bull.__dict__.update({k_: v for k_, v in s3.bull.__dict__.items()})
@@ -512,6 +513,7 @@ def summarize(trades):
         "entrada": t.entry, "stop": t.stop, "objetivo": t.objective,
         "nivel_giro": t.level, "inicio_patron_NY": t.pat_start.tz_convert(NY).strftime("%H:%M"),
         "vela_gatillo_NY": t.trig_time.tz_convert(NY).strftime("%H:%M"),
+        "hora_salida_NY": max(e[0] for e in t.exits).tz_convert(NY).strftime("%H:%M") if t.exits else "",
         "salidas": "; ".join(f"{e[2]}@{e[1]:.2f}" for e in t.exits), "neto_usd": round(t.pnl, 2), "R": round(t.r, 3)}
         for t in trades])
     return df
