@@ -58,6 +58,7 @@ class Tracker:
         # info de la corrección vigente (para gatillos)
         self.corr_start = None
         self.prev_color = 0
+        self.nconf = 0             # módulos confirmados seguidos (sin romper el PC)
 
     def color(self, o, c):
         d = self.s * (c - o)
@@ -85,10 +86,11 @@ class Tracker:
         elif self.phase == "corr":
             if x < self.a[0]:
                 ev = "broken" if self.active else None
+                self.nconf = 0
                 self.active = False; self.pc = None
                 self.phase = "search"; self.a = (x, i); self.b = self.c = None; self.hi = None
             elif x > self.b[0]:
-                ev = "confirm"
+                ev = "confirm"; self.nconf += 1
                 self.confirmed = (self.a, self.b, self.c, i)
                 self.active = True; self.pc = self.c
                 self.phase = "imp"; self.hi = (x, i)
@@ -96,7 +98,7 @@ class Tracker:
                 self.c = (x, i)
         elif self.phase == "imp":
             if x < self.pc[0]:
-                ev = "broken"; self.active = False; self.pc = None
+                ev = "broken"; self.active = False; self.pc = None; self.nconf = 0
                 self.phase = "search"; self.a = (x, i); self.b = self.c = None; self.hi = None
             elif col == -1:
                 self.a = self.pc; self.b = self.hi; self.c = (x, i); self.corr_start = i
@@ -195,7 +197,11 @@ class Trade:
     level: object = None; pat_start: object = None; trig_time: object = None
 
 
-def run(minutes, weekly, use_news=True, verbose=False):
+def run(minutes, weekly, use_news=True, verbose=False, m3_desde_apertura=False, sin_contraria=False, min_modulos=1):
+    """m3_desde_apertura: la estructura M3 se cuenta solo con velas desde la apertura cash (9:30 NY).
+    sin_contraria: no entrar a favor si en M3 hay un módulo contrario confirmado vigente.
+    min_modulos: módulos M3 seguidos a favor necesarios para entrar.
+    El gatillo exige además que su vela no rompa el PC (módulo vigente tras su cierre)."""
     m1 = minutes
     m3 = resample(m1, 3)
     m30 = resample(m1, 30)
@@ -340,6 +346,10 @@ def run(minutes, weekly, use_news=True, verbose=False):
         bull3, bear3 = s3.bull, s3.bear
         pre = {1: (bull3.phase, bull3.active, bull3.prev_color, bull3.corr_start),
                -1: (bear3.phase, bear3.active, bear3.prev_color, bear3.corr_start)}
+        if m3_desde_apertura and hhmm == 9 * 60 + 30:
+            s3 = Structure()             # la estructura M3 empieza en la apertura cash
+            bull3, bear3 = s3.bull, s3.bear
+            pre = {1: ("search", False, 0, None), -1: ("search", False, 0, None)}
         eb, er = s3.update(k, r.open, r.close)
         if hhmm == 9 * 60 + 30:
             today_open = r.open
@@ -379,7 +389,9 @@ def run(minutes, weekly, use_news=True, verbose=False):
         trk = bull3 if dirn == 1 else bear3
         ph, act, pcol, cst = pre[dirn]
         col = dirn * (r.close - r.open)
-        if act and ph == "corr" and cst is not None:
+        opp = bear3 if dirn == 1 else bull3
+        clara = trk.nconf >= min_modulos and not (sin_contraria and opp.active)
+        if act and ph == "corr" and cst is not None and clara:
             prev2 = rows[k - 2:k]
             fv = col < 0 and all(r.volume < x.volume for x in prev2)
             vc = col > 0 and pcol == -1
@@ -519,12 +531,14 @@ def summarize(trades):
     return df
 
 
+CONFIG = dict(sin_contraria=False, min_modulos=1)
+
 if __name__ == "__main__":
     import os, sys
     os.makedirs("results", exist_ok=True)
     m1 = load_minutes(); w = load_weekly()
     use_news = "--sin-noticias" not in sys.argv
-    trades = run(m1, w, use_news=use_news)
+    trades = run(m1, w, use_news=use_news, **CONFIG)
     df = summarize(trades)
     df.to_csv("results/trades.csv", index=False)
     print(df.tail(10).to_string())
