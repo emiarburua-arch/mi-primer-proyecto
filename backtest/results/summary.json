@@ -1,23 +1,23 @@
 {
- "operaciones": 140,
- "acierto": 0.393,
- "esperanza_R": 0.065,
- "margen95_R": 0.24,
- "esperanza_bruta_R": 0.101,
- "profit_factor": 1.1,
- "neto_usd": 1366.92,
- "max_drawdown_usd": -1968.98,
- "prob_pasar_evaluacion": 0.535,
+ "operaciones": 139,
+ "acierto": 0.396,
+ "esperanza_R": 0.073,
+ "margen95_R": 0.241,
+ "esperanza_bruta_R": 0.109,
+ "profit_factor": 1.12,
+ "neto_usd": 1526.19,
+ "max_drawdown_usd": -1809.71,
+ "prob_pasar_evaluacion": 0.564,
  "meses_positivos": "11/20",
  "salidas": {
-  "stop": 80,
+  "stop": 79,
   "target": 50,
   "time": 10
  },
  "por_direccion_R": {
   "C": [
-   64,
-   -0.23
+   63,
+   -0.217
   ],
   "L": [
    76,
@@ -30,7 +30,7 @@
    0.098
   ],
   "Fll": [
-   4,
+   3,
    -1.062
   ]
  }

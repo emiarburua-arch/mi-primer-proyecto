@@ -116,6 +116,10 @@ El trader marcó un ejemplo (puntos 1–11) que confirma el algoritmo:
   - El segundo mínimo debe quedar a **≤ 15 % del rango de la sesión cash del día hasta ese momento** del primero.
   - **Sin requisito de volumen.**
   - Entre los dos mínimos: **máximo 1 hora** (20 velas M3).
+  - **Test y retesteo del nivel** (corrección del 10/12/2026 sobre el giro del 31-01-2022): los **dos** mínimos
+    tienen que llegar al nivel (a ≤ 2 % del rango de la sesión o perforándolo con mecha y cerrando de vuelta).
+    Un doble piso cuyo segundo mínimo se queda corto del nivel **no vale**. Si hay manipulación (mecha que
+    perfora el nivel y vuelve) es mejor, pero no es obligatoria.
 - **Entrada en giros**: con el gatillo (VC o FV) al inicio del impulso, **siempre que el precio haya vuelto
   del nivel testeado** (esté de nuevo del lado correcto).
 - **SP/UT requiere dos testeos**: (1) una perforación (cierre al otro lado y vuelta) y (2) un segundo testeo que

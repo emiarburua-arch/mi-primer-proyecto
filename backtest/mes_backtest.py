@@ -442,7 +442,9 @@ def run(minutes, weekly, use_news=True, verbose=False, m3_desde_apertura=False, 
                     g["st"] = "idle" if not beyond else "dead"
                 elif not g["pull"]:
                     if gdir * (r.close - r.open) > 0: g["pull"] = True
-                elif abs(ext - g["top"]) <= 0.15 * srange and x * (r.close - g["top"]) <= 0:
+                elif near and abs(ext - g["top"]) <= 0.15 * srange and x * (r.close - g["top"]) <= 0:
+                    # retesteo: el segundo techo/piso también llega al nivel (a ≤ 2 % del rango o
+                    # perforándolo con mecha y cerrando de vuelta). Con manipulación (mecha) es mejor.
                     g.update(st="ready", kr=k, name="Fll")
             if g["st"] == "ready":
                 if k - g["kr"] > 20:
