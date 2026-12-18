@@ -390,7 +390,9 @@ def run(minutes, weekly, use_news=True, verbose=False, m3_desde_apertura=False, 
         ph, act, pcol, cst = pre[dirn]
         col = dirn * (r.close - r.open)
         opp = bear3 if dirn == 1 else bull3
-        clara = trk.nconf >= min_modulos and not (sin_contraria and opp.active)
+        # estructura M3 clara: sin módulo contrario vigente ni antes ni al cierre de la vela gatillo
+        # (la vela que rompe el módulo contrario tampoco sirve de gatillo)
+        clara = trk.nconf >= min_modulos and not (sin_contraria and (opp.active or pre[-dirn][1]))
         if act and ph == "corr" and cst is not None and clara:
             prev2 = rows[k - 2:k]
             fv = col < 0 and all(r.volume < x.volume for x in prev2)
