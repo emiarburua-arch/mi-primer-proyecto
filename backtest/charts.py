@@ -1,5 +1,6 @@
 """Gráficos M3 de operaciones del backtest para validarlas visualmente.
-Uso: python3 charts.py idx1 idx2 ...  (índices de results/trades.csv)"""
+Uso: python3 charts.py idx1 idx2 ...  (índices de results/trades.csv)
+Cada gráfico numera las velas respecto a la de entrada (E = 0, +1, +2… / −1, −2…)."""
 import sys, os
 import pandas as pd
 import matplotlib
@@ -52,6 +53,12 @@ for idx in map(int, sys.argv[1:]):
     xe = max(i for i, s in enumerate(times) if s <= hh)
     ax.annotate("entrada", (xe, t.entrada), xytext=(xe - 6, t.entrada + dirn * 4 * sd),
                 arrowprops=dict(arrowstyle="->"), fontsize=9)
+    # numeración de velas respecto a la vela de entrada (0) para que el feedback sea preciso
+    ylo = ax.get_ylim()[0]
+    for x in range(max(0, xe - 12), min(len(times), xe + 21)):
+        n = x - xe
+        ax.text(x, ylo, "E" if n == 0 else f"{n:+d}", ha="center", va="bottom", fontsize=6.5,
+                color="black" if n == 0 else "#555", weight="bold" if n == 0 else "normal")
     ax.set_title(f"#{idx}  {t.fecha}  {t.patron}+{t.gatillo}  {'Largo' if dirn == 1 else 'Corto'}  "
                  f"stop {t.stop_dia} t  ·  {t.salidas}  ·  {t.neto_usd:+.2f} $ ({t.R:+.2f} R)", fontsize=10)
     ax.set_xlim(-1, len(times) + 12)
