@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Mis clases de tenis 2027</title>
-<meta name="claude:search" content="Agenda 2027 de un entrenador de tenis para anotar sus clases. Se cargan clases individuales y grupales, torneos y días libres, con alumno, cancha, horario y repetición semanal, y se marca cada clase como dada, cancelada o con lluvia parcial o total. Lleva los pagos: precio por clase, saldo de cada alumno y cobros del mes. Tiene vistas de semana, mes, año y pagos, con feriados de Argentina. Color polvo de ladrillo con una pelota que marca el mes.">
+<meta name="claude:search" content="Agenda 2027 de un entrenador de tenis para anotar sus clases. Se cargan clases individuales y grupales, entrenamientos y días libres, con alumno, cancha, horario y repetición semanal, y se marca cada clase como dada, cancelada o con lluvia parcial o total. Lleva los pagos: precio por clase, saldo de cada alumno y cobros del mes. Tiene vistas de semana, mes, año y pagos, con feriados de Argentina. Color polvo de ladrillo con una pelota que marca el mes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap">
 <style>
@@ -87,7 +87,7 @@ form label{display:block;font-weight:600;font-size:15px;margin-top:12px}.two{dis
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],W=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-const T={individual:['Individual','#1f5fae','#fff'],grupal:['Grupal','#d9ef2f','#22130c'],torneo:['Torneo','#b94622','#fff'],libre:['Día libre','#6b5f59','#fff']};
+const T={individual:['Individual','#1f5fae','#fff'],grupal:['Grupal','#d9ef2f','#22130c'],entrenamiento:['Entrenamiento','#b94622','#fff'],libre:['Día libre','#6b5f59','#fff']};
 const H={'2027-01-01':'Año Nuevo','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-24':'Día de la Memoria','2027-03-26':'Viernes Santo','2027-04-02':'Malvinas','2027-05-01':'Día del Trabajador','2027-05-25':'Revolución de Mayo','2027-06-20':'Belgrano','2027-06-21':'Güemes (por el 17/6)','2027-07-09':'Independencia','2027-08-16':'San Martín (por el 17/8)','2027-10-11':'Diversidad Cultural (por el 12/10)','2027-11-20':'Soberanía Nacional','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'};
 const N={...H,'2027-03-25':'Jueves Santo (no laborable)'},ST={dada:'Dada',parcial:'Lluvia parcial',cancelada:'Cancelada',lluvia:'Suspendida por lluvia'};
 const p2=n=>String(n).padStart(2,'0'),iso=(m,d)=>`2027-${p2(m+1)}-${p2(d)}`,ms=s=>Date.parse(s+'T00:00:00Z'),add=(s,n)=>new Date(ms(s)+n*864e5).toISOString().slice(0,10);
@@ -96,7 +96,7 @@ const mins=t=>/^\d\d:\d\d$/.test(t||'')?+t.slice(0,2)*60+ +t.slice(3):null,hm=n=
 const nw=new Date(),today=`${nw.getFullYear()}-${p2(nw.getMonth()+1)}-${p2(nw.getDate())}`,base=okd(today)?today:'2027-01-01';
 let ev=[],pays=[],payId=null,armed=false,opened=new Set,db=null,write=false,v='sem',m=mo(base),wk=mon(base),off=new Set,editId=null,occD=null,undo=null,tt;
 try{off=new Set(JSON.parse(localStorage.tenisOff||'[]'))}catch{}
-const cls=e=>e.type!=='torneo'&&e.type!=='libre',dead=x=>x.s==='cancelada'||x.s==='lluvia'||!!x.v;
+const cls=e=>e.type!=='libre',dead=x=>x.s==='cancelada'||x.s==='lluvia'||!!x.v;
 let free=[];const isFree=(e,d)=>free.some(f=>f.a<=d&&f.b>=d&&(f.t===null||mins(e.time)===null||f.t<mins(e.time)+dur(e)&&f.t+f.l>mins(e.time)));
 const range=e=>{const out=[],s=e.start;if(!okd(s))return out;const L=cls(e)||!okd(e.end)?0:Math.max(0,(ms(e.end)-ms(s))/864e5),u=okd(e.until)?e.until:'2027-12-31',k=+e.rep===14?14:+e.rep===7?7:0;
  for(let x=s;x===s||k&&x<=u;x=add(x,k)){out.push({e,a:x,b:add(x,L),s:e.st?.[x]||''});if(!k)break}
@@ -144,7 +144,7 @@ const render=()=>{const o=occ(),on=s=>o.filter(x=>x.a<=s&&x.b>=s);let h;if(v==='
  $('types').hidden=v==='pag';if(v==='sem')h=week(o);else if(v==='pag')h=money();
  else if(v==='mes'){const no='<div class="day no"></div>',f=dow(iso(m,1));
   h=head(M[m],total(o,iso(m,1),iso(m,len(m)))+' en el mes')+`<div class="month"><div class="grid">${W.map(w=>`<div class="wd">${w}</div>`).join('')}${no.repeat(f)}${Array.from({length:len(m)},(_,i)=>{const s=iso(m,i+1),l=on(s);return`<div class="day${H[s]?' hol':''}${s===today?' now':''}" data-d="${s}"><button class="n" data-d="${s}" aria-label="${i+1} de ${M[m].toLowerCase()}, agregar clase">${i+1}</button>${N[s]?`<div class="hn">${N[s]}</div>`:''}${l.slice(0,5).map(x=>`<button class="chip${dead(x)?' off':''}" style="${css(x.e)}" ${ref(x)}>${esc((x.e.time?x.e.time+' ':'')+x.e.title)}</button>`).join('')}${l.length>5?`<div class="hn">y ${l.length-5} más</div>`:''}</div>`}).join('')}${no.repeat((7-(f+len(m))%7)%7)}</div><section><h3>Agenda de ${M[m].toLowerCase()}</h3>${agenda(m,o)}</section></div>`}
- else h=`<div class="head"><h2>Todo el año</h2><p>${total(o,'2027-01-01','2027-12-31')}. Los días con clases o torneos van en amarillo.</p></div><div class="yr">${M.map((n,i)=>`<section class="mini"><button data-m="${i}">${n}</button><p>${total(o,iso(i,1),iso(i,len(i)))}</p><div class="mg">${'<span></span>'.repeat(dow(iso(i,1)))}${Array.from({length:len(i)},(_,d)=>{const s=iso(i,d+1);return`<span class="${on(s).some(x=>x.e.type!=='libre'&&!dead(x))?'ev':H[s]?'hol':''}" title="${N[s]||''}">${d+1}</span>`}).join('')}</div></section>`).join('')}</div>`;
+ else h=`<div class="head"><h2>Todo el año</h2><p>${total(o,'2027-01-01','2027-12-31')}. Los días con clases van en amarillo.</p></div><div class="yr">${M.map((n,i)=>`<section class="mini"><button data-m="${i}">${n}</button><p>${total(o,iso(i,1),iso(i,len(i)))}</p><div class="mg">${'<span></span>'.repeat(dow(iso(i,1)))}${Array.from({length:len(i)},(_,d)=>{const s=iso(i,d+1);return`<span class="${on(s).some(x=>x.e.type!=='libre'&&!dead(x))?'ev':H[s]?'hol':''}" title="${N[s]||''}">${d+1}</span>`}).join('')}</div></section>`).join('')}</div>`;
  $('view').innerHTML=h;$('new').disabled=!write;
  for(const[i,k]of[['al','title'],['ca','who']])$(i).innerHTML=[...new Set((k==='title'?[...ev.filter(cls).flatMap(kids),...pays.map(p=>p.name)]:ev.map(e=>e[k])).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')};
 const hash=()=>v==='sem'?'#semana':v==='mes'?'#'+M[m].toLowerCase():v==='pag'?'#pagos':'#anual';
@@ -156,7 +156,7 @@ const F=['title','type','who','start','end','time','fin','rep','until','note','p
 const form=()=>Object.fromEntries(F.map(k=>[k,$('e-'+k).value.trim()]));
 const one=re=>{const s=$('e-state').value;if(re){if(s==='parcial'&&!has($('e-pl').value))$('e-pl').value=Math.round(dur(form())/2);$('e-am').value=s?auto(form(),s,$('e-pl').value):''}
  const grp=form().type==='grupal'&&!!form().alumnos;$('pll').hidden=s!=='parcial';$('aml').hidden=!s;$('amt').textContent=grp?'A cobrar por alumno ($)':'A cobrar ($)';$('paidl').hidden=grp||!s||!(num($('e-am').value)>0)};
-const warn=()=>{const d=form(),c=cls(d);$('all').hidden=d.type!=='grupal';$('prl').hidden=!c;$('prt').textContent=d.type==='grupal'?'Precio por alumno ($)':'Precio por clase ($)';$('sl').textContent=d.rep?'Primera clase':'Fecha';$('ul').hidden=!d.rep;$('endl').hidden=c;$('tl').textContent={individual:'Alumno',grupal:'Grupo',torneo:'Torneo',libre:'Motivo'}[d.type];$('e-time').required=$('e-fin').required=c;
+const warn=()=>{const d=form(),c=cls(d);$('all').hidden=d.type!=='grupal';$('prl').hidden=!c;$('prt').textContent=d.type==='grupal'?'Precio por alumno ($)':'Precio por clase ($)';$('sl').textContent=d.rep?'Primera clase':'Fecha';$('ul').hidden=!d.rep;$('endl').hidden=c;$('tl').textContent={individual:'Alumno',grupal:'Grupo',entrenamiento:'Alumno o grupo',libre:'Motivo'}[d.type];$('e-time').required=$('e-fin').required=c;
  const w=[];if(N[d.start])w.push(`Esa fecha es ${N[d.start]}.`);if(c&&okd(d.start)&&isFree(d,d.start))w.push('Ese día lo tenés libre, la clase no va a contar.');const a=mins(d.time),b=mins(d.fin);
  if(okd(d.start)&&a!==null&&b>a){const mine=range(d).filter(x=>!dead({s:ev.find(e=>e.id===editId)?.st?.[x.a]})),hit=ev.filter(e=>e.id!==editId&&mins(e.time)!==null&&mins(e.time)<b&&mins(e.time)+dur(e)>a).flatMap(range).filter(x=>!dead(x)&&mine.some(y=>y.a<=x.b&&y.b>=x.a));if(hit.length)w.push(`Se superpone con ${hit[0].e.title} (${lbl(hit[0].a)}/${mo(hit[0].a)+1}, ${hit[0].e.time}).`)}
  $('warn').textContent=w.join(' ')};
