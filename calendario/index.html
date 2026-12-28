@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Calendario de equipo 2027</title>
+<meta name="claude:search" content="Calendario de trabajo compartido para 2027 con los feriados nacionales de Argentina. El equipo agrega entregas, reuniones, hitos y ausencias, y anota objetivos por trimestre. Tiene vistas de mes, trimestre y año, con los meses como estaciones de una línea de subte. También: planificador anual, agenda de equipo, planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--mut:light-dark(#595959,#aeb4be);--ln:light-dark(#dcdcdc,#2d333d);--off:light-dark(#f4f4f4,#171b22);--red:light-dark(#d91f18,#ff6a62);--hol:light-dark(#ffe3e1,#481a1a);--blue:#0a5cff;--link:light-dark(#0a5cff,#7eabff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:20px 16px 0}main{padding-bottom:90px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:800;margin:0;flex:1 1 300px}
+h2{font-size:28px;line-height:1.1;font-weight:800;margin:0}h3{font-size:18px;font-weight:800;margin:0 0 6px}p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:2px solid var(--ink);background:none;border-radius:22px;padding:0 16px;font-weight:600}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}button.txt{border:0;padding:0 8px;color:var(--link)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);padding:8px 10px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--blue)}
+#line{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:22px 0 14px}
+#line button{border:0;border-radius:0;padding:0;min-height:62px;font-size:14px;position:relative;display:flex;align-items:flex-end;justify-content:center;background:none;color:var(--ink)}
+#line button::before{content:"";position:absolute;top:15px;left:0;right:0;height:10px;background:var(--c)}
+#line button:first-child::before{border-radius:5px 0 0 5px}#line button:last-child::before{border-radius:0 5px 5px 0}
+#line button::after{content:"";position:absolute;top:9px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+#line [aria-current]{font-weight:800}#line [aria-current]::after{background:var(--ink);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--c)}
+#stat{color:var(--mut);margin:10px 0}#stat:empty{display:none}
+#tools{padding:12px 0;border-top:1px solid var(--ln)}#q{flex:1 1 180px;width:auto}
+#types button{border-color:var(--c);padding:0 12px;font-size:15px}#types button::before,.dot{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:7px;flex:none}
+#types button[aria-pressed=false]{opacity:.5;text-decoration:line-through}#types button[aria-pressed=true]{background:none;color:var(--ink)}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.head h2{flex:1}.head p{color:var(--mut);flex-basis:100%}
+.month{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--ln);border-width:1px 0 0 1px}
+.grid>*{border:1px solid var(--ln);border-width:0 1px 1px 0}.wd{text-align:center;font-weight:600;font-size:14px;padding:6px 0}
+.day{min-height:104px;padding:4px;cursor:pointer}.day.we,.day.no{background:var(--off)}.day.hol{background:var(--hol)}.day.no{cursor:default}
+.day .n{border:0;padding:0;min-height:28px;min-width:28px;border-radius:14px;font-weight:800;text-align:center}.day.hol .n,.hn{color:var(--red)}.day.now .n{background:var(--blue);color:#fff}
+.hn{font-size:13px;line-height:1.2;font-weight:600;overflow-wrap:break-word;hyphens:auto}
+.chip{display:block;width:100%;min-height:24px;border:0;border-radius:4px;padding:2px 6px;margin-top:3px;background:var(--c);color:var(--t);font-size:13px;line-height:20px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ul{list-style:none;margin:0;padding:0}.ag li{border-top:1px solid var(--ln)}
+.ag li>button,.ag .h{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;border-radius:0;padding:9px 0;font-weight:400;min-height:44px;align-items:start}
+.ag b{font-weight:600;overflow-wrap:anywhere}.ag small{display:block;font-size:14px;color:var(--mut);overflow-wrap:anywhere}.ag .d{font-size:14px;font-weight:600;line-height:24px}
+.empty{color:var(--mut);padding:10px 0}
+.q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.goals{border-top:10px solid var(--c);padding:16px 0 24px}
+.goals li{display:flex;align-items:center;gap:10px}.goals label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px;overflow-wrap:anywhere}.goals .done span{text-decoration:line-through;color:var(--mut)}
+#gf{display:flex;gap:10px;max-width:640px;margin-top:8px}
+.yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 28px}.mini{border-top:6px solid var(--c);padding-top:6px}
+.mini>button{border:0;padding:0;font-weight:800;font-size:18px}.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:14px}.mg span{line-height:26px;border-radius:4px;border-bottom:3px solid transparent}.mg .hol{background:var(--hol);color:var(--red);font-weight:800}.mg .we{color:var(--mut)}.mg .ev{border-color:var(--link)}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:92vh;padding:20px;overflow:auto}dialog::backdrop{background:#0009}
+form label.f{display:block;font-weight:600;font-size:15px;margin-top:12px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#warn{color:var(--red);font-size:15px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 16px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px)}#toast button{color:inherit;text-decoration:underline}
+[hidden]{display:none!important}
+.note{margin-top:32px;padding-top:14px;border-top:1px solid var(--ln);color:var(--mut);font-size:15px;max-width:75ch}
+@media(max-width:900px){.month{grid-template-columns:minmax(0,1fr)}.yr{grid-template-columns:repeat(3,minmax(0,1fr))}.q3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.day{min-height:62px;padding:2px}.hn{display:none}.chip{min-height:7px;height:7px;padding:0;font-size:0;pointer-events:none}.yr{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.mg{font-size:13px}#line button{font-size:13px}#line button::after{width:18px;height:18px;margin-left:-9px;top:11px;border-width:3px}}
+</style></head><body>
+<header><div class="row"><h1>Calendario de equipo 2027</h1><button class="pri" id="new" disabled>Agregar evento</button></div>
+<nav id="line" aria-label="Meses"></nav>
+<div class="row" id="tools"><div class="row" id="views"><button data-v="mes">Mes</button><button data-v="tri">Trimestre</button><button data-v="ano">Año</button></div><input id="q" type="search" placeholder="Buscar evento o responsable" aria-label="Buscar evento o responsable"><div class="row" id="types"></div></div>
+<p id="stat" role="status">Cargando los eventos del equipo…</p></header>
+<main><div id="view"></div>
+<p class="note">Feriados según la Ley 27.399, revisados el 28 de diciembre de 2026. Falta la norma que fija los días no laborables con fines turísticos (hasta tres) y un posible traslado del sábado 20 de noviembre. Los días hábiles cuentan de lunes a viernes sin feriados. El Jueves Santo es no laborable, no feriado, y se cuenta como hábil.</p></main>
+<dialog id="dlg" aria-labelledby="dt"><form id="ef"><h2 id="dt">Evento</h2>
+<label class="f">Título<input id="e-title" required maxlength="120"></label>
+<div class="two"><label class="f">Tipo<select id="e-type"></select></label><label class="f">Responsable<input id="e-who" maxlength="80"></label>
+<label class="f">Desde<input id="e-start" type="date" required min="2027-01-01" max="2027-12-31"></label><label class="f">Hasta<input id="e-end" type="date" required min="2027-01-01" max="2027-12-31"></label>
+<label class="f">Hora (opcional)<input id="e-time" type="time"></label><label class="f">Se repite<select id="e-rep"><option value="">No</option><option value="7">Cada semana</option><option value="14">Cada dos semanas</option><option value="m">Cada mes</option></select></label></div>
+<label class="f" id="ul">Repetir hasta<input id="e-until" type="date" min="2027-01-01" max="2027-12-31"></label>
+<label class="f">Notas<textarea id="e-note" rows="2" maxlength="1000"></textarea></label>
+<p id="warn" role="status"></p><div class="row" style="margin-top:16px"><button class="pri" id="save">Guardar</button><button type="button" id="cancel">Cancelar</button><button type="button" class="txt" id="del">Eliminar</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button class="txt" type="button">Deshacer</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],W=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const QC=['#e6261f','#0a5cff','#ffb400','#00a05a'];
+const T={entrega:['Entrega','#d91f18','#fff'],reunion:['Reunión','#0a5cff','#fff'],hito:['Hito','#ffb400','#111'],ausencia:['Ausencia','#00804a','#fff']};
+const H={'2027-01-01':'Año Nuevo','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-24':'Día de la Memoria','2027-03-26':'Viernes Santo','2027-04-02':'Malvinas','2027-05-01':'Día del Trabajador','2027-05-25':'Revolución de Mayo','2027-06-20':'Belgrano','2027-06-21':'Güemes (por el 17/6)','2027-07-09':'Independencia','2027-08-16':'San Martín (por el 17/8)','2027-10-11':'Diversidad Cultural (por el 12/10)','2027-11-20':'Soberanía Nacional','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'};
+const N={'2027-03-25':'Jueves Santo (no laborable)'};
+const p2=n=>String(n).padStart(2,'0'),iso=(m,d)=>`2027-${p2(m+1)}-${p2(d)}`,ms=s=>Date.parse(s+'T00:00:00Z'),add=(s,n)=>new Date(ms(s)+n*864e5).toISOString().slice(0,10);
+const len=m=>new Date(Date.UTC(2027,m+1,0)).getUTCDate(),dow=s=>(new Date(ms(s)).getUTCDay()+6)%7,okd=s=>/^2027-\d\d-\d\d$/.test(s)&&!isNaN(ms(s));
+const nw=new Date(),today=`${nw.getFullYear()}-${p2(nw.getMonth()+1)}-${p2(nw.getDate())}`;
+let ev=[],goals=[],db=null,write=false,v='mes',m=nw.getFullYear()===2027?nw.getMonth():0,off=new Set,editId=null,undo=null,tt,gd='';
+try{off=new Set(JSON.parse(localStorage.calOff||'[]'))}catch{}
+const range=(e)=>{const out=[],s=e.start;if(!okd(s))return out;const L=Math.max(0,Math.min(365,(ms(okd(e.end)?e.end:s)-ms(s))/864e5)),u=okd(e.until)?e.until:'2027-12-31';
+ if(!e.rep)return[[s,add(s,L)]];
+ if(e.rep==='m'){const d=+s.slice(8);for(let i=+s.slice(5,7)-1;i<12;i++){const x=iso(i,Math.min(d,len(i)));if(x<=u)out.push([x,add(x,L)])}}
+ else for(let x=s,k=+e.rep===14?14:7;x<=u;x=add(x,k))out.push([x,add(x,L)]);return out};
+const occ=()=>{const q=$('q').value.trim().toLowerCase(),o=[];for(const e of ev){if(off.has(e.type)||q&&![e.title,e.who,e.note].join(' ').toLowerCase().includes(q))continue;for(const[a,b]of range(e))o.push({e,a,b})}return o.sort((x,y)=>x.a<y.a?-1:x.a>y.a?1:(x.e.time||'').localeCompare(y.e.time||''))};
+const ty=e=>T[e.type]||T.reunion,css=e=>`--c:${ty(e)[1]};--t:${ty(e)[2]}`;
+const work=i=>{let n=0;for(let d=1;d<=len(i);d++){const s=iso(i,d);if(dow(s)<5&&!H[s])n++}return n};
+const lbl=s=>`${W[dow(s)]} ${+s.slice(8)}`,sh=s=>`${+s.slice(8)}/${+s.slice(5,7)}`;
+const agenda=(i,o)=>{const a=iso(i,1),z=iso(i,len(i)),r=[];for(const[k,n]of[...Object.entries(H),...Object.entries(N)])if(k>=a&&k<=z)r.push([k,`<li><div class="h"><span class="d">${lbl(k)}</span><b class="hn" style="display:block;font-size:16px;line-height:24px">${n}</b></div></li>`]);
+ for(const x of o)if(x.a<=z&&x.b>=a){const e=x.e,inf=[ty(e)[0],e.time,x.b>x.a&&`${sh(x.a)} al ${sh(x.b)}`,e.who].filter(Boolean).map(esc).join(' · ');r.push([x.a<a?a:x.a,`<li><button data-e="${esc(e.id)}"><span class="d">${lbl(x.a<a?a:x.a)}</span><span><b><i class="dot" style="${css(e)}"></i>${esc(e.title)}</b><small>${inf}</small>${e.note?`<small>${esc(e.note)}</small>`:''}</span></button></li>`])}
+ r.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0);return r.length?`<ul class="ag">${r.map(x=>x[1]).join('')}</ul>`:'<p class="empty">Sin feriados ni eventos.</p>'};
+const head=(t,s)=>`<div class="head"><h2>${t}</h2><button data-go="-1" aria-label="Anterior">‹</button><button data-go="1" aria-label="Siguiente">›</button><p>${s}</p></div>`;
+const cells=(i,f)=>'<span class="no"></span>'.repeat(dow(iso(i,1)))+Array.from({length:len(i)},(_,d)=>f(iso(i,d+1),d+1)).join('');
+const render=()=>{const o=occ(),q=Math.floor(m/3),on=s=>o.filter(x=>x.a<=s&&x.b>=s);let h;
+ $('line').innerHTML=M.map((n,i)=>`<button data-m="${i}" style="--c:${QC[Math.floor(i/3)]}" aria-label="${n}" ${v==='mes'&&i===m||v==='tri'&&Math.floor(i/3)===q?'aria-current="true"':''}>${n.slice(0,3)}</button>`).join('');
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ $('types').innerHTML=Object.entries(T).map(([k,t])=>`<button data-t="${k}" style="--c:${t[1]}" aria-pressed="${!off.has(k)}">${t[0]}</button>`).join('');
+ if(v==='mes'){const pad=(7-(dow(iso(m,1))+len(m))%7)%7;
+  h=head(M[m],`${work(m)} días hábiles`)+`<div class="month"><div class="grid">${W.map(w=>`<div class="wd">${w}</div>`).join('')}${cells(m,(s,d)=>{const l=on(s);return`<div class="day${dow(s)>4?' we':''}${H[s]?' hol':''}${s===today?' now':''}" data-d="${s}"><button class="n" data-d="${s}" aria-label="${d} de ${M[m].toLowerCase()}${H[s]?', '+H[s]:''}, agregar evento">${d}</button>${H[s]||N[s]?`<div class="hn">${H[s]||N[s]}</div>`:''}${l.slice(0,4).map(x=>`<button class="chip" style="${css(x.e)}" data-e="${esc(x.e.id)}">${esc((x.e.time&&x.a===s?x.e.time+' ':'')+x.e.title)}</button>`).join('')}${l.length>4?`<div class="hn" style="color:inherit">y ${l.length-4} más</div>`:''}</div>`}).replaceAll('<span class="no"></span>','<div class="day no"></div>')}${'<div class="day no"></div>'.repeat(pad)}</div><section><h3>En ${M[m].toLowerCase()}</h3>${agenda(m,o)}</section></div>`}
+ else if(v==='tri'){const g=goals.filter(x=>+x.q===q+1),ms3=[0,1,2].map(i=>q*3+i);
+  h=head(`Trimestre ${q+1}`,`${ms3.reduce((a,i)=>a+work(i),0)} días hábiles, de ${M[q*3].toLowerCase()} a ${M[q*3+2].toLowerCase()}`)+`<section class="goals" style="--c:${QC[q]}"><h3>Objetivos${g.length?`: ${g.filter(x=>x.done).length} de ${g.length} cumplidos`:''}</h3>${g.length?`<ul>${g.map(x=>`<li class="${x.done?'done':''}"><label><input type="checkbox" data-g="${esc(x.id)}" ${x.done?'checked':''} ${write?'':'disabled'}><span>${esc(x.text)}</span></label>${write?`<button class="txt" data-gx="${esc(x.id)}" aria-label="Quitar ${esc(x.text)}">Quitar</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Todavía no hay objetivos para este trimestre.</p>'}${write?`<form id="gf"><input id="g-text" maxlength="200" aria-label="Nuevo objetivo" placeholder="Nuevo objetivo" value="${esc(gd)}"><button>Agregar</button></form>`:''}</section><div class="q3">${ms3.map(i=>`<section><h3>${M[i]}</h3>${agenda(i,o)}</section>`).join('')}</div>`}
+ else h=`<div class="head"><h2>Todo el año</h2><p>${M.reduce((a,_,i)=>a+work(i),0)} días hábiles y ${Object.keys(H).length} feriados nacionales. Los días con eventos van subrayados.</p></div><div class="yr">${M.map((n,i)=>`<section class="mini" style="--c:${QC[Math.floor(i/3)]}"><button data-m="${i}">${n}</button><div class="mg">${cells(i,(s,d)=>`<span class="${H[s]?'hol':dow(s)>4?'we':''}${on(s).length?' ev':''}" title="${H[s]||N[s]||''}">${d}</span>`)}</div></section>`).join('')}</div>`;
+ const f=document.activeElement?.id==='g-text';$('view').innerHTML=h;if(f&&$('g-text')){const g=$('g-text');g.focus();g.setSelectionRange(g.value.length,g.value.length)}
+ $('new').disabled=!write};
+const hash=()=>v==='mes'?'#'+M[m].toLowerCase():v==='tri'?'#trimestre-'+(Math.floor(m/3)+1):'#anual';
+const read=()=>{const s=location.hash.slice(1),i=M.findIndex(x=>x.toLowerCase()===s);if(i>=0){v='mes';m=i}else if(/^trimestre-[1-4]$/.test(s)){v='tri';if(Math.floor(m/3)!==s.slice(-1)-1)m=(s.slice(-1)-1)*3}else if(s==='anual')v='ano'};
+const go=()=>{if(location.hash!==hash())location.hash=hash();render()};
+const say=(t,u)=>{undo=u||null;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!u;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)};
+const put=async(c,id,d)=>{try{const r=db.doc(c+'/'+id);await(d?r.set(d):r.delete());return true}catch(e){if(e.code==='invalid_argument'){write=false;$('stat').textContent='Podés ver el calendario, pero no tenés permiso para editarlo.';render()}say(e.code==='quota_exceeded'?'No hay más espacio. Eliminá eventos viejos.':'No se pudo guardar. Probá de nuevo.');return false}};
+const F=['title','type','who','start','end','time','rep','until','note'];
+const warn=()=>{const s=$('e-start').value,n=H[s]||N[s];$('ul').hidden=!$('e-rep').value;$('warn').textContent=n?`Esa fecha cae en ${n}.`:okd(s)&&dow(s)>4?'Esa fecha cae en fin de semana.':''};
+const open=(e,id)=>{if(!write)return;editId=id||null;for(const k of F)$('e-'+k).value=e[k]||'';if(!$('e-type').value)$('e-type').value='reunion';$('dt').textContent=id?'Editar evento':'Nuevo evento';$('del').hidden=!id;warn();if(!$('dlg').open)$('dlg').showModal()};
+const fresh=s=>open({type:'reunion',start:s,end:s,until:'2027-12-31'});
+const form=()=>Object.fromEntries(F.map(k=>[k,$('e-'+k).value.trim()]));
+$('e-type').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t[0]}</option>`).join('');
+$('new').onclick=()=>fresh(today.startsWith('2027')&&+today.slice(5,7)-1===m?today:iso(m,1));
+$('cancel').onclick=()=>$('dlg').close();
+$('e-start').onchange=()=>{if($('e-end').value<$('e-start').value)$('e-end').value=$('e-start').value;warn()};$('e-rep').onchange=warn;
+$('ef').onsubmit=async x=>{x.preventDefault();const d=form();if(!d.title)return $('warn').textContent='Falta el título.';if(d.end<d.start)return $('warn').textContent='La fecha final es anterior al inicio.';
+ if(d.rep){if(!d.until)d.until='2027-12-31';if(d.until<d.start)return $('warn').textContent='La repetición termina antes de empezar.'}else d.until='';
+ const id=editId||crypto.randomUUID(),old=ev.find(e=>e.id===id);$('save').disabled=true;const ok=await put('events',id,d);$('save').disabled=false;
+ if(ok){$('dlg').close();const b=old&&strip(old);say('Evento guardado',()=>put('events',id,b||null))}};
+const strip=e=>{const{id,...d}=e;return d};
+$('del').onclick=async()=>{const e=ev.find(e=>e.id===editId),id=editId;if(e&&await put('events',id,null)){$('dlg').close();say(e.rep?'Se eliminó toda la serie':'Evento eliminado',()=>put('events',id,strip(e)))}};
+$('toast').lastElementChild.onclick=()=>{const u=undo;$('toast').hidden=true;undo=null;u?.()};
+document.addEventListener('click',x=>{const b=x.target.closest('[data-e],[data-gx],[data-go],[data-m],[data-v],[data-t],[data-d]');if(!b)return;const d=b.dataset;
+ if(d.e){const e=ev.find(e=>e.id===d.e);if(e)open(e,e.id)}
+ else if(d.gx){const g=goals.find(g=>g.id===d.gx);if(g)put('goals',g.id,null).then(k=>k&&say('Objetivo quitado',()=>put('goals',g.id,strip(g))))}
+ else if(d.go){m=(m+d.go*(v==='tri'?3:1)+12)%12;go()}
+ else if(d.m){m=+d.m;if(v==='ano')v='mes';go()}
+ else if(d.v){v=d.v;go()}
+ else if(d.t){off.has(d.t)?off.delete(d.t):off.add(d.t);try{localStorage.calOff=JSON.stringify([...off])}catch{}render()}
+ else if(d.d)fresh(d.d)});
+$('view').addEventListener('change',x=>{const g=goals.find(g=>g.id===x.target.dataset.g);if(g)put('goals',g.id,{...strip(g),done:x.target.checked}).then(k=>k||render())});
+$('view').addEventListener('input',x=>{if(x.target.id==='g-text')gd=x.target.value});
+$('view').addEventListener('submit',async x=>{x.preventDefault();const t=gd.trim();if(!t)return;const q=Math.floor(m/3)+1;gd='';$('g-text').value='';if(!await put('goals',crypto.randomUUID(),{q,text:t,done:false,at:Date.now()})){gd=t;render()}});
+$('q').oninput=render;addEventListener('hashchange',()=>{read();render()});
+const start=async s=>{read();if(s?.v){v=s.v;m=s.m;gd=s.gd||'';$('q').value=s.q||''}render();
+ const no=()=>{$('stat').textContent='Ahora no se pueden cargar ni guardar eventos. Los feriados sí están disponibles.'};
+ if(!self.claude?.use)return no();
+ try{db=await claude.use('db')}catch{}if(!db)return no();
+ let can=null;try{const u=await claude.use('user');can=u?await u.can('data.write'):null}catch{}
+ write=can!==false;let got=0;const t=setTimeout(()=>{$('stat').textContent='Los eventos tardan en cargar. Puede que falte información.'},10000);
+ const bad=()=>{clearTimeout(t);write=false;render();$('stat').textContent='Se perdió la conexión con los eventos. Recargá la página para volver a editar.'};
+ const sub=(c,f,bit)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache){got|=bit;if(got===3){clearTimeout(t);$('stat').textContent=!write?'Podés ver el calendario, pero no tenés permiso para editarlo.':ev.length?'':'Todavía no hay eventos. Tocá un día para agregar el primero.'}}render()},bad);
+ sub('events',a=>ev=a,1);sub('goals',a=>goals=a.sort((x,y)=>(x.at||0)-(y.at||0)),2);
+ render();if(s?.draft&&write)open(s.draft,s.id)};
+const hot=self.claude?.hot;hot?.snapshot(()=>({v,m,gd,q:$('q').value,draft:$('dlg').open?form():null,id:editId}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
