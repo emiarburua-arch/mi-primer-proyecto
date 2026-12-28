@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Mis clases de tenis 2027</title>
-<meta name="claude:search" content="Agenda 2027 de un entrenador de tenis para anotar sus clases. Se cargan clases individuales y grupales, torneos y días libres, con alumno, cancha, horario y repetición semanal, y se marca cada clase como dada, cancelada o suspendida por lluvia. Tiene vistas de semana por horas, mes y año, totales de clases y horas, y feriados de Argentina. Color polvo de ladrillo con una pelota que marca el mes.">
+<meta name="claude:search" content="Agenda 2027 de un entrenador de tenis para anotar sus clases. Se cargan clases individuales y grupales, torneos y días libres, con alumno, cancha, horario y repetición semanal, y se marca cada clase como dada, cancelada o con lluvia parcial o total. Lleva los pagos: precio por clase, saldo de cada alumno y cobros del mes. Tiene vistas de semana, mes, año y pagos, con feriados de Argentina. Color polvo de ladrillo con una pelota que marca el mes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap">
 <style>
@@ -48,6 +48,11 @@ ul{list-style:none;margin:0;padding:0}.ag li{border-top:1px solid var(--ln)}
 .empty{color:var(--mut);padding:8px 0}
 .yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 28px}.mini{border-top:4px solid var(--clay);padding-top:4px}.mini>button{border:0;padding:0;font-weight:700;font-size:18px}.mini p{color:var(--mut);font-size:15px}
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:14px}.mg span{line-height:26px;border-radius:13px}.mg .hol{color:var(--red);font-weight:700;background:var(--hol)}.mg .ev{background:var(--ball);color:#22130c;font-weight:700}
+.big{font:700 clamp(40px,7vw,64px)/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.acc{border-top:1px solid var(--ln);padding:8px 0}.acc .t{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.acc .t>b{flex:1 1 130px;overflow-wrap:anywhere}.acc .m{font-weight:700;font-size:20px}.acc .debe{color:var(--red)}
+summary{cursor:pointer;min-height:32px;color:var(--mut);font-size:15px}.mv li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding:5px 0;font-size:15px}
+.ask{background:var(--hol);border-radius:8px;padding:12px;margin-bottom:18px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px;min-height:22px;flex:none}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:92vh;padding:20px;overflow:auto}dialog::backdrop{background:#000a}
 form label{display:block;font-weight:600;font-size:15px;margin-top:12px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:end}
 #one{background:var(--off);border-radius:8px;padding:2px 12px 12px;margin-top:12px}
@@ -56,79 +61,106 @@ form label{display:block;font-weight:600;font-size:15px;margin-top:12px}.two{dis
 [hidden]{display:none!important}
 .note{margin-top:32px;padding-top:14px;border-top:1px solid var(--ln);color:var(--mut);font-size:15px;max-width:75ch}
 @media(max-width:900px){.month{grid-template-columns:minmax(0,1fr)}.yr{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.head h2{font-size:25px;flex:1 1 140px}.wk{display:none}.days{display:block}.day{min-height:62px;padding:2px}.day .hn{display:none}.chip{min-height:7px;height:7px;padding:0;font-size:0;pointer-events:none}.yr{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.mg{font-size:13px}#line button{font-size:13px}#line [aria-current]::after{width:26px;height:26px;margin-left:-13px;top:7px}}
+@media(max-width:640px){#views{gap:6px}#views button{padding:0 13px}.head h2{font-size:25px;flex:1 1 140px}.wk{display:none}.days{display:block}.day{min-height:62px;padding:2px}.day .hn{display:none}.chip{min-height:7px;height:7px;padding:0;font-size:0;pointer-events:none}.yr{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.mg{font-size:13px}#line button{font-size:13px}#line [aria-current]::after{width:26px;height:26px;margin-left:-13px;top:7px}}
 </style></head><body>
 <header><div><div class="row"><h1>Mis clases de tenis 2027</h1><button class="pri" id="new" disabled>Agregar clase</button></div><nav id="line" aria-label="Meses"></nav></div></header>
-<main><div class="row"><div class="row" id="views"><button data-v="sem">Semana</button><button data-v="mes">Mes</button><button data-v="ano">Año</button></div><input id="q" type="search" placeholder="Buscar alumno o cancha" aria-label="Buscar alumno o cancha"><div class="row" id="types"></div></div>
+<main><div class="row"><div class="row" id="views"><button data-v="sem">Semana</button><button data-v="mes">Mes</button><button data-v="ano">Año</button><button data-v="pag">Pagos</button></div><input id="q" type="search" placeholder="Buscar alumno o cancha" aria-label="Buscar alumno o cancha"><div class="row" id="types"></div></div>
 <p id="stat" role="status">Cargando tus clases…</p><div id="view"></div>
-<p class="note">Los totales no cuentan las clases canceladas ni suspendidas. Feriados de Argentina según la Ley 27.399, revisados el 28 de diciembre de 2026. Todavía faltan definir los días puente y el posible traslado del sábado 20 de noviembre.</p></main>
+<p class="note">Los totales no cuentan las clases canceladas ni suspendidas; con lluvia parcial cuentan los minutos jugados. Las clases que caen en un día libre no se cuentan ni se cobran, salvo que las marques. Cada clase marcada guarda su importe, así un cambio de precio solo afecta a las siguientes. Feriados de Argentina según la Ley 27.399, revisados el 28 de diciembre de 2026. Todavía faltan definir los días puente y el posible traslado del sábado 20 de noviembre.</p></main>
 <dialog id="dlg" aria-labelledby="dt"><form id="ef"><h2 id="dt">Clase</h2>
-<div id="one"><label><span id="onel"></span><select id="e-state"><option value="">Programada</option><option value="dada">Dada</option><option value="cancelada">Cancelada</option><option value="lluvia">Suspendida por lluvia</option></select></label></div>
+<div id="one"><label><span id="onel"></span><select id="e-state"><option value="">Programada</option><option value="dada">Dada</option><option value="parcial">Lluvia parcial, se jugó una parte</option><option value="lluvia">Lluvia, no se jugó</option><option value="cancelada">Cancelada</option></select></label>
+<div class="two"><label id="pll">Minutos jugados<input id="e-pl" type="number" min="0" max="1440" inputmode="numeric"></label><label id="aml"><span id="amt">A cobrar ($)</span><input id="e-am" type="number" min="0" step="any" inputmode="decimal"></label></div><label class="chk" id="paidl"><input id="e-paid" type="checkbox">Ya me la pagó</label></div>
 <label>Tipo<select id="e-type"></select></label>
 <label><span id="tl">Alumno</span><input id="e-title" required maxlength="120" list="al"></label><datalist id="al"></datalist>
-<label>Cancha o club<input id="e-who" maxlength="80" list="ca"></label><datalist id="ca"></datalist>
-<div class="two"><label>Fecha<input id="e-start" type="date" required min="2027-01-01" max="2027-12-31"></label><label id="endl">Hasta el día<input id="e-end" type="date" min="2027-01-01" max="2027-12-31"></label></div>
+<label id="all">Alumnos del grupo, separados por comas<input id="e-alumnos" maxlength="600" placeholder="Cada uno lleva su propia cuenta"></label><div class="two"><label>Cancha o club<input id="e-who" maxlength="80" list="ca"></label><label id="prl"><span id="prt">Precio por clase ($)</span><input id="e-price" type="number" min="0" step="any" inputmode="decimal"></label></div><datalist id="ca"></datalist>
+<div class="two"><label><span id="sl">Fecha</span><input id="e-start" type="date" required min="2027-01-01" max="2027-12-31"></label><label id="endl">Hasta el día<input id="e-end" type="date" min="2027-01-01" max="2027-12-31"></label></div>
 <div class="two"><label>Empieza<input id="e-time" type="time"></label><label>Termina<input id="e-fin" type="time"></label>
 <label>Se repite<select id="e-rep"><option value="">No</option><option value="7">Cada semana</option><option value="14">Cada dos semanas</option></select></label><label id="ul">Repetir hasta<input id="e-until" type="date" min="2027-01-01" max="2027-12-31"></label></div>
 <label>Notas<textarea id="e-note" rows="2" maxlength="1000" placeholder="Qué trabajar, material, avisos"></textarea></label>
-<p id="warn" role="status"></p><div class="row" style="margin-top:16px"><button class="pri" id="save">Guardar</button><button type="button" id="cancel">Cerrar</button><button type="button" class="txt" id="del">Eliminar</button></div></form></dialog>
+<p id="warn" role="status"></p><div class="row" style="margin-top:16px"><button class="pri" id="save">Guardar</button><button type="button" id="cancel">Cerrar</button><button type="button" class="txt" id="stop">Terminar la serie desde esta fecha</button><button type="button" class="txt" id="del">Eliminar</button></div></form></dialog>
+<dialog id="rd" aria-labelledby="rt"><form id="rf"><h2 id="rt">Lluvia</h2><label>Día<input id="r-day" type="date" required min="2027-01-01" max="2027-12-31"></label><label>Suspensión<select id="r-kind"><option value="todo">Todo el día</option><option value="parte">Solo una parte del día</option></select></label>
+<div class="two" id="rh"><label>Llovió desde<input id="r-from" type="time"></label><label>Hasta<input id="r-to" type="time"></label></div><div id="rp" role="status" style="margin-top:14px"></div>
+<div class="row" style="margin-top:16px"><button class="pri" id="r-ok">Aplicar</button><button type="button" id="r-x">Cerrar</button><button type="button" class="txt" id="r-clear">Quitar la lluvia de este día</button></div></form></dialog>
+<dialog id="pd" aria-labelledby="pt"><form id="pf"><h2 id="pt">Registrar pago</h2><label>Alumno<input id="p-name" required maxlength="120" list="al"></label><div class="two"><label>Importe ($)<input id="p-amount" type="number" required min="0.01" step="any" inputmode="decimal"></label><label>Fecha<input id="p-date" type="date" required></label></div><label>Forma de pago<select id="p-how"><option value="">Sin especificar</option><option>Efectivo</option><option>Transferencia</option><option>Otro</option></select></label><label>Notas<input id="p-note" maxlength="300"></label>
+<p id="pw" role="status" style="color:var(--red);margin-top:8px"></p><div class="row" style="margin-top:16px"><button class="pri" id="p-ok">Guardar pago</button><button type="button" id="p-x">Cerrar</button><button type="button" class="txt" id="p-del">Eliminar pago</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button class="txt" type="button">Deshacer</button></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],W=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const T={individual:['Individual','#1f5fae','#fff'],grupal:['Grupal','#d9ef2f','#22130c'],torneo:['Torneo','#b94622','#fff'],libre:['Día libre','#6b5f59','#fff']};
 const H={'2027-01-01':'Año Nuevo','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-24':'Día de la Memoria','2027-03-26':'Viernes Santo','2027-04-02':'Malvinas','2027-05-01':'Día del Trabajador','2027-05-25':'Revolución de Mayo','2027-06-20':'Belgrano','2027-06-21':'Güemes (por el 17/6)','2027-07-09':'Independencia','2027-08-16':'San Martín (por el 17/8)','2027-10-11':'Diversidad Cultural (por el 12/10)','2027-11-20':'Soberanía Nacional','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'};
-const N={...H,'2027-03-25':'Jueves Santo (no laborable)'},ST={dada:'Dada',cancelada:'Cancelada',lluvia:'Suspendida por lluvia'};
+const N={...H,'2027-03-25':'Jueves Santo (no laborable)'},ST={dada:'Dada',parcial:'Lluvia parcial',cancelada:'Cancelada',lluvia:'Suspendida por lluvia'};
 const p2=n=>String(n).padStart(2,'0'),iso=(m,d)=>`2027-${p2(m+1)}-${p2(d)}`,ms=s=>Date.parse(s+'T00:00:00Z'),add=(s,n)=>new Date(ms(s)+n*864e5).toISOString().slice(0,10);
 const len=m=>new Date(Date.UTC(2027,m+1,0)).getUTCDate(),dow=s=>(new Date(ms(s)).getUTCDay()+6)%7,okd=s=>/^2027-\d\d-\d\d$/.test(s)&&!isNaN(ms(s)),mon=s=>add(s,-dow(s)),mo=s=>+s.slice(5,7)-1;
 const mins=t=>/^\d\d:\d\d$/.test(t||'')?+t.slice(0,2)*60+ +t.slice(3):null,hm=n=>p2(Math.floor(n/60))+':'+p2(n%60);
 const nw=new Date(),today=`${nw.getFullYear()}-${p2(nw.getMonth()+1)}-${p2(nw.getDate())}`,base=okd(today)?today:'2027-01-01';
-let ev=[],db=null,write=false,v='sem',m=mo(base),wk=mon(base),off=new Set,editId=null,occD=null,undo=null,tt;
+let ev=[],pays=[],payId=null,armed=false,opened=new Set,db=null,write=false,v='sem',m=mo(base),wk=mon(base),off=new Set,editId=null,occD=null,undo=null,tt;
 try{off=new Set(JSON.parse(localStorage.tenisOff||'[]'))}catch{}
-const cls=e=>e.type!=='torneo'&&e.type!=='libre',dead=x=>x.s==='cancelada'||x.s==='lluvia';
+const cls=e=>e.type!=='torneo'&&e.type!=='libre',dead=x=>x.s==='cancelada'||x.s==='lluvia'||!!x.v;
+let free=[];const isFree=(e,d)=>free.some(f=>f.a<=d&&f.b>=d&&(f.t===null||mins(e.time)===null||f.t<mins(e.time)+dur(e)&&f.t+f.l>mins(e.time)));
 const range=e=>{const out=[],s=e.start;if(!okd(s))return out;const L=cls(e)||!okd(e.end)?0:Math.max(0,(ms(e.end)-ms(s))/864e5),u=okd(e.until)?e.until:'2027-12-31',k=+e.rep===14?14:+e.rep===7?7:0;
- for(let x=s;x===s||k&&x<=u;x=add(x,k)){out.push({e,a:x,b:add(x,L),s:e.st?.[x]||''});if(!k)break}return out};
+ for(let x=s;x===s||k&&x<=u;x=add(x,k)){out.push({e,a:x,b:add(x,L),s:e.st?.[x]||''});if(!k)break}
+ for(const x in e.st||{})if(e.st[x]&&okd(x)&&!out.some(y=>y.a===x))out.push({e,a:x,b:x,s:e.st[x]});if(cls(e))for(const x of out)x.v=!x.s&&isFree(e,x.a);return out};
 const sorted=o=>o.sort((x,y)=>x.a<y.a?-1:x.a>y.a?1:(x.e.time||'').localeCompare(y.e.time||''));
 const occ=()=>{const q=$('q').value.trim().toLowerCase();return sorted(ev.filter(e=>!off.has(T[e.type]?e.type:'individual')&&(!q||[e.title,e.who,e.note].join(' ').toLowerCase().includes(q))).flatMap(range))};
 const ty=e=>T[e.type]||T.individual,css=e=>`--c:${ty(e)[1]};--t:${ty(e)[2]}`,ref=x=>`data-e="${esc(x.e.id)}" data-o="${x.a}"`;
 const lbl=s=>`${W[dow(s)]} ${+s.slice(8)}`,sh=s=>`${+s.slice(8)}/${mo(s)+1}`;
 const dur=e=>{const a=mins(e.time),b=mins(e.fin);return a!==null&&b>a?b-a:60};
-const total=(o,a,z)=>{const l=o.filter(x=>cls(x.e)&&!dead(x)&&x.a>=a&&x.a<=z),h=Math.round(l.reduce((n,x)=>n+dur(x.e),0)/6)/10;return`<b>${l.length} ${l.length===1?'clase':'clases'}, ${String(h).replace('.',',')} ${h===1?'hora':'horas'}</b>`};
-const item=(x,d)=>{const e=x.e,inf=[ty(e)[0],e.time&&d&&e.time+(e.fin?' a '+e.fin:''),x.b>x.a&&`${sh(x.a)} al ${sh(x.b)}`,e.who,ST[x.s]].filter(Boolean).map(esc).join(' · ');return`<li><button ${ref(x)} class="${dead(x)?'x':''}"><span class="d">${d||esc(e.time||'Todo el día')}</span><span><b><i class="dot" style="${css(e)}"></i>${esc(e.title)}</b><small>${inf}</small>${e.note?`<small>${esc(e.note)}</small>`:''}</span></button></li>`};
+const num=x=>Number.isFinite(parseFloat(x))?Math.max(0,parseFloat(x)):0,has=x=>x!==undefined&&x!==null&&x!=='',rnd=n=>Math.round(n*100)/100,cash=n=>(n<0?'-':'')+'$ '+Math.abs(rnd(n)).toLocaleString('es-AR',{maximumFractionDigits:2});
+const key=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const played=x=>x.s==='parcial'&&has(x.e.pl?.[x.a])?Math.min(dur(x.e),num(x.e.pl[x.a])):dur(x.e);
+const auto=(e,s,pl)=>!has(e.price)?'':s==='dada'?num(e.price):s==='parcial'?rnd(num(e.price)*Math.min(1,(has(pl)?num(pl):dur(e))/dur(e))):0;
+const due=x=>!x.s||!cls(x.e)?0:has(x.e.am?.[x.a])?num(x.e.am[x.a]):num(auto(x.e,x.s,x.e.pl?.[x.a]));
+const kids=e=>{const l=e.type==='grupal'?String(e.alumnos||'').split(',').map(a=>a.trim()).filter(Boolean):[];const u=new Map(l.map(n=>[key(n),n]));return u.size?[...u.values()]:[e.title]};
+const accounts=()=>{const A=new Map,g=n=>{const k=key(n);if(!A.has(k))A.set(k,{k,n:String(n),c:0,p:0,mv:[]});return A.get(k)};
+ for(const e of ev)if(cls(e))for(const x of range(e)){const c=due(x);if(c>0)for(const n of kids(e)){const a=g(n);a.c+=c;a.mv.push([x.a,(n===e.title?'Clase':e.title)+(x.s==='dada'?'':', '+ST[x.s].toLowerCase()),c])}}
+ for(const p of pays){const a=g(p.name);a.p+=num(p.amount);a.mv.push([String(p.date||''),'Pago'+(p.how?', '+String(p.how).toLowerCase():''),-num(p.amount)])}
+ return[...A.values()].map(a=>({...a,b:rnd(a.c-a.p)})).sort((x,y)=>y.b-x.b||x.n.localeCompare(y.n))};
+const unmarked=()=>sorted(ev.filter(cls).flatMap(range)).filter(x=>!x.s&&!x.v&&x.a<today);
+const total=(o,a,z)=>{const l=o.filter(x=>cls(x.e)&&!dead(x)&&x.a>=a&&x.a<=z),h=Math.round(l.reduce((n,x)=>n+played(x),0)/6)/10;return`<b>${l.length} ${l.length===1?'clase':'clases'}, ${String(h).replace('.',',')} ${h===1?'hora':'horas'}</b>`};
+const item=(x,d)=>{const e=x.e,inf=[ty(e)[0],e.time&&d&&e.time+(e.fin?' a '+e.fin:''),x.b>x.a&&`${sh(x.a)} al ${sh(x.b)}`,x.v&&'No se dicta, día libre',e.who,ST[x.s]&&ST[x.s]+(x.s==='parcial'?` (${played(x)} min)`:''),due(x)>0&&cash(due(x))+(e.type==='grupal'&&e.alumnos?' por alumno':'')].filter(Boolean).map(esc).join(' · ');return`<li><button ${ref(x)} class="${dead(x)?'x':''}"><span class="d">${d||esc(e.time||'Todo el día')}</span><span><b><i class="dot" style="${css(e)}"></i>${esc(e.title)}</b><small>${inf}</small>${e.note?`<small>${esc(e.note)}</small>`:''}</span></button></li>`};
 const agenda=(i,o)=>{const a=iso(i,1),z=iso(i,len(i)),r=[];for(const k in N)if(k>=a&&k<=z)r.push([k,`<li><div class="h"><span class="d">${lbl(k)}</span><b style="color:var(--red)">${N[k]}</b></div></li>`]);
  for(const x of o)if(x.a<=z&&x.b>=a){const s=x.a<a?a:x.a;r.push([s,item(x,lbl(s))])}r.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0);return r.length?`<ul class="ag">${r.map(x=>x[1]).join('')}</ul>`:'<p class="empty">Nada anotado este mes.</p>'};
-const head=(t,s)=>`<div class="head"><h2>${t}</h2><button data-go="0">Hoy</button><button data-go="-1" aria-label="Anterior">‹</button><button data-go="1" aria-label="Siguiente">›</button><p>${s}</p></div>`;
+const head=(t,s)=>`<div class="head"><h2>${t}</h2>${v==='pag'?`<button data-pay="" ${write?'':'disabled'}>Registrar pago</button>`:`<button data-rain="" ${write?'':'disabled'}>Lluvia</button>`}<button data-go="0">Hoy</button><button data-go="-1" aria-label="Anterior">‹</button><button data-go="1" aria-label="Siguiente">›</button><p>${s}</p></div>`;
 const week=o=>{const ds=[0,1,2,3,4,5,6].map(i=>add(wk,i)),z=ds[6],on=s=>o.filter(x=>x.a<=s&&x.b>=s);
  const tm=o.filter(x=>x.a>=wk&&x.a<=z&&mins(x.e.time)!==null);let h0=8,h1=21;for(const x of tm){const a=mins(x.e.time);h0=Math.min(h0,Math.floor(a/60));h1=Math.max(h1,Math.min(24,Math.ceil((a+dur(x.e))/60)))}
  const col=s=>{const l=on(s).filter(x=>mins(x.e.time)!==null),pos=l.map(x=>({x,a:mins(x.e.time),b:mins(x.e.time)+dur(x.e)}));let g=[],e=-1;const fl=()=>{const n=Math.max(0,...g.map(p=>p.k))+1;g.forEach(p=>p.n=n);g=[]};
   for(const p of pos){if(p.a>=e){fl();e=-1}p.k=0;while(g.some(r=>r.k===p.k&&r.b>p.a))p.k++;g.push(p);e=Math.max(e,p.b)}fl();
-  return pos.map(p=>`<button class="blk${dead(p.x)?' off':''}" ${ref(p.x)} style="${css(p.x.e)};top:${(p.a-h0*60)*.8}px;height:${(p.b-p.a)*.8}px;left:${100*p.k/p.n}%;width:${100/p.n}%"><b>${p.x.s==='dada'?'✓ ':''}${esc(p.x.e.title)}</b><span>${esc(p.x.e.time)}${p.x.e.who?' · '+esc(p.x.e.who):''}</span></button>`).join('')};
+  return pos.map(p=>`<button class="blk${dead(p.x)?' off':''}" ${ref(p.x)} style="${css(p.x.e)};top:${(p.a-h0*60)*.8}px;height:${(p.b-p.a)*.8}px;left:${100*p.k/p.n}%;width:${100/p.n}%"><b>${p.x.s==='dada'?'✓ ':''}${esc(p.x.e.title)}</b><span>${p.x.s==='parcial'?'Lluvia parcial · ':''}${esc(p.x.e.time)}${p.x.e.who?' · '+esc(p.x.e.who):''}</span></button>`).join('')};
  const c=s=>`${H[s]?' hol':''}${okd(s)?'':' no'}${s===today?' now':''}`;
  return head(`${+wk.slice(8)}${mo(wk)!==mo(z)?' de '+M[mo(wk)].toLowerCase():''} al ${+z.slice(8)} de ${M[mo(z)].toLowerCase()}`,total(o,wk,z)+' esta semana')
  +`<div class="wk"><div></div>${ds.map(s=>`<div class="wh${c(s)}"><span>${lbl(s)}</span>${N[s]?`<div class="hn">${N[s]}</div>`:''}${on(s).filter(x=>mins(x.e.time)===null).map(x=>`<button class="chip${dead(x)?' off':''}" style="${css(x.e)}" ${ref(x)}>${esc(x.e.title)}</button>`).join('')}</div>`).join('')}<div class="hrs">${Array.from({length:h1-h0},(_,i)=>`<div>${p2(h0+i)}:00</div>`).join('')}</div>${ds.map(s=>`<div class="col${c(s)}" ${okd(s)?`data-d="${s}" data-h="${h0}"`:''}>${col(s)}</div>`).join('')}</div>
- <div class="days">${ds.filter(okd).map(s=>{const l=on(s);return`<section><div class="t"><h3>${lbl(s)}${s===today?' (hoy)':''} ${N[s]?`<span class="hn">${N[s]}</span>`:''}</h3><button class="txt" data-d="${s}" aria-label="Agregar el ${lbl(s)}">Agregar</button></div>${l.length?`<ul class="ag">${l.map(x=>item(x)).join('')}</ul>`:''}</section>`}).join('')}</div>`};
+ <div class="days">${ds.filter(okd).map(s=>{const l=on(s);return`<section><div class="t"><h3>${lbl(s)}${s===today?' (hoy)':''} ${N[s]?`<span class="hn">${N[s]}</span>`:''}</h3>${l.some(x=>cls(x.e))?`<button class="txt" data-rain="${s}" aria-label="Lluvia el ${lbl(s)}">Lluvia</button>`:''}<button class="txt" data-d="${s}" aria-label="Agregar el ${lbl(s)}">Agregar</button></div>${l.length?`<ul class="ag">${l.map(x=>item(x)).join('')}</ul>`:''}</section>`}).join('')}</div>`};
+const money=()=>{const q=key($('q').value),all=accounts(),A=all.filter(a=>!q||a.k.includes(q)),owe=all.reduce((n,a)=>n+Math.max(0,a.b),0),a0=iso(m,1),z=iso(m,len(m)),P=pays.filter(p=>p.date>=a0&&p.date<=z&&(!q||key(p.name).includes(q))).sort((x,y)=>x.date<y.date?1:-1),un=unmarked();
+ const earned=ev.filter(cls).flatMap(e=>range(e).filter(x=>x.a>=a0&&x.a<=z).map(x=>due(x)*kids(e).length)).reduce((a,b)=>a+b,0),got=pays.filter(p=>p.date>=a0&&p.date<=z).reduce((n,p)=>n+num(p.amount),0);
+ return head('Pagos',`<span class="big">${cash(owe)}</span><br>por cobrar en total. En ${M[m].toLowerCase()}: <b>${cash(earned)}</b> en clases y <b>${cash(got)}</b> cobrados.`)
+ +(un.length?`<div class="ask row"><span style="flex:1 1 240px">Hay ${un.length} ${un.length===1?'clase pasada':'clases pasadas'} sin marcar, desde el ${sh(un[0].a)}. No suman a la deuda hasta que las marques.</span><button data-mark ${write?'':'disabled'}>Marcar como dadas</button></div>`:'')
+ +`<div class="month"><section><h3>Cuentas</h3>${A.map(a=>`<div class="acc"><div class="t"><b>${esc(a.n)}</b><span class="m ${a.b>0?'debe':''}">${a.b>0?'Debe '+cash(a.b):a.b<0?cash(-a.b)+' a favor':'Al día'}</span><button data-pay="${esc(a.n)}" data-b="${Math.max(0,a.b)}" ${write?'':'disabled'} aria-label="Registrar pago de ${esc(a.n)}">Cobrar</button></div><details data-k="${esc(a.k)}" ${opened.has(a.k)?'open':''}><summary>Clases ${cash(a.c)}, pagos ${cash(a.p)}</summary><ul class="mv">${a.mv.sort((x,y)=>x[0]<y[0]?1:-1).map(l=>`<li><span>${/^\d{4}-\d\d-\d\d$/.test(l[0])?sh(l[0]):''}</span><span>${esc(l[1])}</span><b>${cash(l[2])}</b></li>`).join('')}</ul></details></div>`).join('')||'<p class="empty">Todavía no hay cuentas. Poné un precio en cada clase y marcala como dada, o registrá un pago adelantado.</p>'}</section>
+ <section><h3>Pagos de ${M[m].toLowerCase()}</h3>${P.length?`<ul class="ag">${P.map(p=>`<li><button data-p="${esc(p.id)}"><span class="d">${lbl(p.date)}</span><span><b>${esc(p.name)}: ${cash(num(p.amount))}</b><small>${[p.how,p.note].filter(Boolean).map(esc).join(' · ')}</small></span></button></li>`).join('')}</ul>`:'<p class="empty">Sin pagos este mes.</p>'}</section></div>`};
 const render=()=>{const o=occ(),on=s=>o.filter(x=>x.a<=s&&x.b>=s);let h;if(v==='sem')m=mo(okd(add(wk,3))?add(wk,3):okd(wk)?wk:'2027-01-01');
  $('line').innerHTML=M.map((n,i)=>`<button data-m="${i}" aria-label="${n}" ${v!=='ano'&&i===m?'aria-current="true"':''}>${n.slice(0,3)}</button>`).join('');
  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
  $('types').innerHTML=Object.entries(T).map(([k,t])=>`<button data-t="${k}" style="--c:${t[1]}" aria-pressed="${!off.has(k)}">${t[0]}</button>`).join('');
- if(v==='sem')h=week(o);
+ $('types').hidden=v==='pag';if(v==='sem')h=week(o);else if(v==='pag')h=money();
  else if(v==='mes'){const no='<div class="day no"></div>',f=dow(iso(m,1));
   h=head(M[m],total(o,iso(m,1),iso(m,len(m)))+' en el mes')+`<div class="month"><div class="grid">${W.map(w=>`<div class="wd">${w}</div>`).join('')}${no.repeat(f)}${Array.from({length:len(m)},(_,i)=>{const s=iso(m,i+1),l=on(s);return`<div class="day${H[s]?' hol':''}${s===today?' now':''}" data-d="${s}"><button class="n" data-d="${s}" aria-label="${i+1} de ${M[m].toLowerCase()}, agregar clase">${i+1}</button>${N[s]?`<div class="hn">${N[s]}</div>`:''}${l.slice(0,5).map(x=>`<button class="chip${dead(x)?' off':''}" style="${css(x.e)}" ${ref(x)}>${esc((x.e.time?x.e.time+' ':'')+x.e.title)}</button>`).join('')}${l.length>5?`<div class="hn">y ${l.length-5} más</div>`:''}</div>`}).join('')}${no.repeat((7-(f+len(m))%7)%7)}</div><section><h3>Agenda de ${M[m].toLowerCase()}</h3>${agenda(m,o)}</section></div>`}
- else h=`<div class="head"><h2>Todo el año</h2><p>${total(o,'2027-01-01','2027-12-31')}. Los días con actividad van en amarillo.</p></div><div class="yr">${M.map((n,i)=>`<section class="mini"><button data-m="${i}">${n}</button><p>${total(o,iso(i,1),iso(i,len(i)))}</p><div class="mg">${'<span></span>'.repeat(dow(iso(i,1)))}${Array.from({length:len(i)},(_,d)=>{const s=iso(i,d+1);return`<span class="${on(s).some(x=>!dead(x))?'ev':H[s]?'hol':''}" title="${N[s]||''}">${d+1}</span>`}).join('')}</div></section>`).join('')}</div>`;
+ else h=`<div class="head"><h2>Todo el año</h2><p>${total(o,'2027-01-01','2027-12-31')}. Los días con clases o torneos van en amarillo.</p></div><div class="yr">${M.map((n,i)=>`<section class="mini"><button data-m="${i}">${n}</button><p>${total(o,iso(i,1),iso(i,len(i)))}</p><div class="mg">${'<span></span>'.repeat(dow(iso(i,1)))}${Array.from({length:len(i)},(_,d)=>{const s=iso(i,d+1);return`<span class="${on(s).some(x=>x.e.type!=='libre'&&!dead(x))?'ev':H[s]?'hol':''}" title="${N[s]||''}">${d+1}</span>`}).join('')}</div></section>`).join('')}</div>`;
  $('view').innerHTML=h;$('new').disabled=!write;
- for(const[i,k]of[['al','title'],['ca','who']])$(i).innerHTML=[...new Set(ev.map(e=>e[k]).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')};
-const hash=()=>v==='sem'?'#semana':v==='mes'?'#'+M[m].toLowerCase():'#anual';
-const read=()=>{const s=location.hash.slice(1),i=M.findIndex(x=>x.toLowerCase()===s);if(i>=0){v='mes';m=i}else if(s==='semana')v='sem';else if(s==='anual')v='ano'};
+ for(const[i,k]of[['al','title'],['ca','who']])$(i).innerHTML=[...new Set((k==='title'?[...ev.filter(cls).flatMap(kids),...pays.map(p=>p.name)]:ev.map(e=>e[k])).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')};
+const hash=()=>v==='sem'?'#semana':v==='mes'?'#'+M[m].toLowerCase():v==='pag'?'#pagos':'#anual';
+const read=()=>{const s=location.hash.slice(1),i=M.findIndex(x=>x.toLowerCase()===s);if(i>=0){v='mes';m=i}else if(s==='semana')v='sem';else if(s==='anual')v='ano';else if(s==='pagos')v='pag'};
 const go=()=>{if(location.hash!==hash())location.hash=hash();render()};
 const say=(t,u)=>{undo=u||null;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!u;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)};
-const put=async(id,d)=>{try{const r=db.doc('events/'+id);await(d?r.set(d):r.delete());return true}catch(e){const t=e.code==='quota_exceeded'?'No hay más espacio. Eliminá clases viejas.':'No se pudo guardar. Probá de nuevo.';$('warn').textContent=t;say(t);return false}};
-const F=['title','type','who','start','end','time','fin','rep','until','note'];
+const put=async(id,d,c='events')=>{try{const r=db.doc(c+'/'+id);await(d?r.set(d):r.delete());return true}catch(e){const t=e.code==='quota_exceeded'?'No hay más espacio. Eliminá clases viejas.':'No se pudo guardar. Probá de nuevo.';$('warn').textContent=$('pw').textContent=t;say(t);return false}};
+const F=['title','type','who','start','end','time','fin','rep','until','note','price','alumnos'];
 const form=()=>Object.fromEntries(F.map(k=>[k,$('e-'+k).value.trim()]));
-const warn=()=>{const d=form(),c=cls(d);$('ul').hidden=!d.rep;$('endl').hidden=c;$('tl').textContent={individual:'Alumno',grupal:'Grupo',torneo:'Torneo',libre:'Motivo'}[d.type];$('e-time').required=$('e-fin').required=c;
- const w=[];if(N[d.start])w.push(`Esa fecha es ${N[d.start]}.`);const a=mins(d.time),b=mins(d.fin);
+const one=re=>{const s=$('e-state').value;if(re){if(s==='parcial'&&!has($('e-pl').value))$('e-pl').value=Math.round(dur(form())/2);$('e-am').value=s?auto(form(),s,$('e-pl').value):''}
+ const grp=form().type==='grupal'&&!!form().alumnos;$('pll').hidden=s!=='parcial';$('aml').hidden=!s;$('amt').textContent=grp?'A cobrar por alumno ($)':'A cobrar ($)';$('paidl').hidden=grp||!s||!(num($('e-am').value)>0)};
+const warn=()=>{const d=form(),c=cls(d);$('all').hidden=d.type!=='grupal';$('prl').hidden=!c;$('prt').textContent=d.type==='grupal'?'Precio por alumno ($)':'Precio por clase ($)';$('sl').textContent=d.rep?'Primera clase':'Fecha';$('ul').hidden=!d.rep;$('endl').hidden=c;$('tl').textContent={individual:'Alumno',grupal:'Grupo',torneo:'Torneo',libre:'Motivo'}[d.type];$('e-time').required=$('e-fin').required=c;
+ const w=[];if(N[d.start])w.push(`Esa fecha es ${N[d.start]}.`);if(c&&okd(d.start)&&isFree(d,d.start))w.push('Ese día lo tenés libre, la clase no va a contar.');const a=mins(d.time),b=mins(d.fin);
  if(okd(d.start)&&a!==null&&b>a){const mine=range(d).filter(x=>!dead({s:ev.find(e=>e.id===editId)?.st?.[x.a]})),hit=ev.filter(e=>e.id!==editId&&mins(e.time)!==null&&mins(e.time)<b&&mins(e.time)+dur(e)>a).flatMap(range).filter(x=>!dead(x)&&mine.some(y=>y.a<=x.b&&y.b>=x.a));if(hit.length)w.push(`Se superpone con ${hit[0].e.title} (${lbl(hit[0].a)}/${mo(hit[0].a)+1}, ${hit[0].e.time}).`)}
  $('warn').textContent=w.join(' ')};
-const open=(e,id,o,state)=>{if(!write)return;editId=id||null;occD=o||null;for(const k of F)$('e-'+k).value=e[k]||'';if(!$('e-type').value)$('e-type').value='individual';const c=!!id&&cls(e);$('one').hidden=!c;if(c){$('onel').textContent=`Estado del ${lbl(o)}/${mo(o)+1}`;$('e-state').value=state??e.st?.[o]??''}
+const open=(e,id,o,state)=>{if(!write)return;editId=id||null;occD=o||null;for(const k of F)$('e-'+k).value=e[k]||'';if(!$('e-type').value)$('e-type').value='individual';const c=!!id&&cls(e);$('one').hidden=!c;if(c){$('onel').textContent=`Estado del ${lbl(o)}/${mo(o)+1}`;$('e-state').value=e.st?.[o]??'';$('e-pl').value=e.pl?.[o]??'';$('e-am').value=has(e.am?.[o])?e.am[o]:auto(e,e.st?.[o],e.pl?.[o]);$('e-paid').checked=pays.some(p=>p.id===id+'_'+o);if(state){$('e-state').value=state.s;$('e-pl').value=state.pl;$('e-am').value=state.am;$('e-paid').checked=state.paid}one()}armed=false;$('stop').hidden=!(id&&e.rep&&o>e.start)
  $('dt').textContent=id?(e.rep?'Clase fija':'Editar'):'Nueva clase';$('del').textContent=e.rep?'Eliminar toda la serie':'Eliminar';$('del').hidden=!id;warn();if(!$('dlg').open)$('dlg').showModal()};
 const fresh=(s,t)=>open({type:'individual',start:s,end:s,time:t||'',fin:t?hm(Math.min(1439,mins(t)+60)):'',until:'2027-12-31'});
 $('e-type').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t[0]}</option>`).join('');
@@ -137,19 +169,50 @@ $('cancel').onclick=()=>$('dlg').close();
 $('e-time').onchange=()=>{const a=mins($('e-time').value),b=mins($('e-fin').value);if(a!==null&&!(b>a))$('e-fin').value=hm(Math.min(1439,a+60));warn()};
 $('e-start').onchange=()=>{if($('e-end').value<$('e-start').value)$('e-end').value=$('e-start').value;warn()};
 for(const i of['e-rep','e-type','e-fin','e-until','e-end'])$(i).onchange=warn;
+$('e-state').onchange=()=>one(true);$('e-pl').oninput=()=>one(true);$('e-am').oninput=()=>one();$('e-alumnos').onchange=()=>one();$('e-price').onchange=()=>{const e=ev.find(e=>e.id===editId);if(!has(e?.am?.[occD]))one(true)};
 const strip=e=>{const{id,...d}=e;return d};
 $('ef').onsubmit=async x=>{x.preventDefault();const d=form(),bad=t=>$('warn').textContent=t;if(!d.title)return bad('Falta el nombre.');
  if(cls(d)||!d.end)d.end=d.start;if(d.end<d.start)return bad('El último día es anterior al primero.');
  if(d.fin&&!d.time)return bad('Falta la hora de inicio.');if(d.time&&d.fin&&mins(d.fin)<=mins(d.time))return bad('La hora de fin tiene que ser posterior al inicio.');
  if(d.rep){if(!d.until)d.until='2027-12-31';if(d.until<d.start)return bad('La repetición termina antes de empezar.')}else d.until='';
- const id=editId||crypto.randomUUID(),old=ev.find(e=>e.id===id);let st={...old?.st};if(occD&&!$('one').hidden){const s=$('e-state').value;delete st[occD];const k=!d.rep?d.start:occD;if(!d.rep)st={};if(s)st[k]=s}d.st=st;
- $('save').disabled=true;const ok=await put(id,d);$('save').disabled=false;if(ok){$('dlg').close();say('Guardado',()=>put(id,old?strip(old):null))}};
-$('del').onclick=async()=>{const id=editId,e=ev.find(e=>e.id===id);if(e&&await put(id,null)){$('dlg').close();say(e.rep?'Se eliminó toda la serie':'Eliminado',()=>put(id,strip(e)))}};
+ const id=editId||crypto.randomUUID(),old=ev.find(e=>e.id===id),st={...old?.st},am={...old?.am},pl={...old?.pl},use=occD&&!$('one').hidden,k=old&&!old.rep&&!d.rep?d.start:occD;
+ if(old&&!old.rep&&!d.rep&&occD!==k)for(const z of[st,am,pl]){if(has(z[occD]))z[k]=z[occD];delete z[occD]}
+ if(use){const s=$('e-state').value;delete st[k];delete am[k];delete pl[k];if(s){st[k]=s;if(has($('e-am').value))am[k]=num($('e-am').value);if(s==='parcial')pl[k]=num($('e-pl').value)}}
+ Object.assign(d,{st,am,pl});
+ const pid=id+'_'+occD,op=pays.find(p=>p.id===pid),want=use&&!$('paidl').hidden&&$('e-paid').checked;let np;
+ if(use&&want&&!op)np={name:d.title,amount:num($('e-am').value),date:okd(today)?today:k,how:'',note:'Clase del '+sh(k)};else if(use&&!want&&op)np=null;
+ const pid2=op?pid:id+'_'+k;
+ $('save').disabled=true;let ok=await put(id,d);if(ok&&np!==undefined)ok=await put(pid2,np,'payments');$('save').disabled=false;
+ if(ok){$('dlg').close();say('Guardado',async()=>{await put(id,old?strip(old):null);if(np!==undefined)await put(pid2,op?strip(op):null,'payments')})}};
+$('del').onclick=async()=>{const id=editId,e=ev.find(e=>e.id===id),n=e?range(e).filter(x=>due(x)>0).length:0;if(n&&!armed){armed=true;$('warn').textContent=`También se borran ${n} ${n===1?'clase con importe':'clases con importe'} y cambia el saldo. Tocá Eliminar otra vez para confirmar.`;return}if(e&&await put(id,null)){$('dlg').close();say(e.rep?'Se eliminó toda la serie':'Eliminado',()=>put(id,strip(e)))}};
+$('stop').onclick=async()=>{const e=ev.find(e=>e.id===editId),id=editId;if(e&&await put(id,{...strip(e),until:add(occD,-1)})){$('dlg').close();say('La serie termina antes de esa fecha',()=>put(id,strip(e)))}};
+const bulk=async(l,msg)=>{const old=l.map(([id])=>[id,strip(ev.find(e=>e.id===id))]),done=[];for(const[id,d]of l){if(!await put(id,d))break;done.push(id)}const back=async()=>{for(const[id,d]of old)if(done.includes(id))await put(id,d)};if(done.length===l.length)say(msg,back);else say('Se guardó solo una parte. Podés deshacer y probar de nuevo.',back);return done.length===l.length};
+const rain=()=>{const s=$('r-day').value,all=$('r-kind').value==='todo',f=mins($('r-from').value),t=mins($('r-to').value);$('rh').hidden=all;$('r-from').required=$('r-to').required=!all;
+ const L=okd(s)?sorted(ev.filter(cls).flatMap(range).filter(x=>x.a===s&&x.s!=='cancelada'&&!x.v)):[],R=[];
+ for(const x of L){const a=mins(x.e.time)??0,b=a+dur(x.e);if(all)R.push([x,'lluvia',0]);else if(f!==null&&t>f){const w=Math.min(b,t)-Math.max(a,f);if(w>=b-a)R.push([x,'lluvia',0]);else if(w>0)R.push([x,'parcial',b-a-w])}}
+ const wet=L.filter(x=>x.s==='lluvia'||x.s==='parcial'),paid=R.some(([x])=>pays.some(p=>p.id===x.e.id+'_'+x.a));
+ $('r-clear').hidden=!wet.length;$('r-ok').disabled=!R.length;
+ $('rp').innerHTML=R.length?`<ul class="mv">${R.map(([x,k,n])=>`<li><span>${esc(x.e.time)}</span><b>${esc(x.e.title)}</b><span>${k==='lluvia'?'Suspendida':`Se jugaron ${n} min`}</span></li>`).join('')}</ul>${paid?'<p>Alguna ya está pagada. El pago queda a favor del alumno.</p>':''}`:!all&&!(t>f)?'Poné desde y hasta qué hora llovió.':'No hay clases afectadas ese día.';return{R,wet,s}};
+const mod=(l,f)=>l.map(x=>{const e=x[0].e,d={...strip(e),st:{...e.st},am:{...e.am},pl:{...e.pl}},k=x[0].a;delete d.st[k];delete d.am[k];delete d.pl[k];f(d,k,x);return[e.id,d]});
+const openRain=(s,o)=>{if(!write)return;$('r-day').value=s;$('r-kind').value=o?.kind||'todo';$('r-from').value=o?.from||'';$('r-to').value=o?.to||'';rain();if(!$('rd').open)$('rd').showModal()};
+for(const i of['r-day','r-kind','r-from','r-to'])$(i).oninput=rain;$('r-x').onclick=()=>$('rd').close();
+$('rf').onsubmit=async x=>{x.preventDefault();const{R,s}=rain();if(!R.length)return;$('r-ok').disabled=true;const ok=await bulk(mod(R,(d,k,[,st,n])=>{d.st[k]=st;if(st==='parcial')d.pl[k]=n;const a=auto(d,st,n);if(has(a))d.am[k]=a}),`Lluvia anotada el ${sh(s)}`);$('r-ok').disabled=false;if(ok)$('rd').close()};
+$('r-clear').onclick=async()=>{const{wet,s}=rain();if(await bulk(mod(wet.map(x=>[x]),()=>{}),`Se quitó la lluvia del ${sh(s)}`))$('rd').close()};
+const PF=['name','amount','date','how','note'],pform=()=>Object.fromEntries(PF.map(k=>[k,$('p-'+k).value.trim()]));
+const openPay=(p,id)=>{if(!write)return;payId=id||null;for(const k of PF)$('p-'+k).value=p[k]??'';$('pt').textContent=id?'Editar pago':'Registrar pago';$('p-del').hidden=!id;$('pw').textContent='';if(!$('pd').open)$('pd').showModal()};
+$('p-x').onclick=()=>$('pd').close();
+$('pf').onsubmit=async x=>{x.preventDefault();const d=pform();d.amount=num(d.amount);if(!d.name||!d.amount)return $('pw').textContent='Faltan el alumno o el importe.';const id=payId||crypto.randomUUID(),old=pays.find(p=>p.id===id);$('p-ok').disabled=true;const ok=await put(id,d,'payments');$('p-ok').disabled=false;if(ok){$('pd').close();say('Pago guardado',()=>put(id,old?strip(old):null,'payments'))}};
+$('p-del').onclick=async()=>{const id=payId,p=pays.find(p=>p.id===id);if(p&&await put(id,null,'payments')){$('pd').close();say('Pago eliminado',()=>put(id,strip(p),'payments'))}};
+$('view').addEventListener('toggle',x=>{const k=x.target.dataset?.k;if(k!==undefined&&x.target.isConnected)x.target.open?opened.add(k):opened.delete(k)},true);
 $('toast').lastElementChild.onclick=()=>{const u=undo;$('toast').hidden=true;undo=null;u?.()};
-document.addEventListener('click',x=>{const b=x.target.closest('[data-e],[data-go],[data-m],[data-v],[data-t],[data-d]');if(!b)return;const d=b.dataset;
- if(d.e){const e=ev.find(e=>e.id===d.e);if(e)open(e,e.id,d.o)}
+document.addEventListener('click',x=>{const b=x.target.closest('[data-pay],[data-p],[data-rain],[data-mark],[data-e],[data-go],[data-m],[data-v],[data-t],[data-d]');if(!b)return;const d=b.dataset;
+ if(d.pay!==undefined)openPay({name:d.pay,amount:+d.b||'',date:today});
+ else if(d.p){const p=pays.find(p=>p.id===d.p);if(p)openPay(p,p.id)}
+ else if(d.rain!==undefined)openRain(d.rain||(v==='mes'?mo(base)===m?base:iso(m,1):mon(base)===wk||!okd(wk)?base:wk));
+ else if(d.mark!==undefined){const by=new Map;for(const x of unmarked())by.set(x.e.id,[...(by.get(x.e.id)||[]),x]);b.disabled=true;bulk([...by].map(([id,l])=>{const e=l[0].e,n={...strip(e),st:{...e.st},am:{...e.am}};for(const x of l){n.st[x.a]='dada';const a=auto(e,'dada');if(has(a))n.am[x.a]=a}return[id,n]}),'Clases marcadas como dadas')}
+ else if(d.e){const e=ev.find(e=>e.id===d.e);if(e)open(e,e.id,d.o)}
  else if(d.go){const n=+d.go;if(!n){m=mo(base);wk=mon(base)}else if(v==='sem'){const w=add(wk,7*n);if(okd(w)||okd(add(w,6)))wk=w}else m=Math.min(11,Math.max(0,m+n));go()}
- else if(d.m){m=+d.m;v='mes';go()}
+ else if(d.m){m=+d.m;if(v!=='pag')v='mes';go()}
  else if(d.v){if(d.v==='sem'&&v!=='sem')wk=mon(mo(base)===m?base:iso(m,1));v=d.v;go()}
  else if(d.t){off.has(d.t)?off.delete(d.t):off.add(d.t);try{localStorage.tenisOff=JSON.stringify([...off])}catch{}render()}
  else if(d.d)fresh(d.d,d.h&&hm(Math.min(23,+d.h+Math.floor((x.clientY-b.getBoundingClientRect().top)/48))*60))});
@@ -157,10 +220,11 @@ $('q').oninput=render;addEventListener('hashchange',()=>{read();render()});
 const start=async s=>{read();if(s?.v){v=s.v;m=s.m;wk=s.wk||wk;$('q').value=s.q||''}render();
  const no=()=>{$('stat').textContent='Ahora no se pueden cargar ni guardar clases. Los feriados sí están disponibles.'};
  if(!self.claude?.use)return no();try{db=await claude.use('db')}catch{}if(!db)return no();
- let first=true;const t=setTimeout(()=>{$('stat').textContent='Las clases tardan en cargar. Puede que falte información.'},10000);
- db.collection('events').onSnapshot(q=>{ev=q.docs.map(d=>({...d.data(),id:d.id}));if(!q.metadata.fromCache){clearTimeout(t);write=true;$('stat').textContent=ev.length?'':'Todavía no hay clases. Tocá un día u horario para agregar la primera.'}render();
-  if(write&&first){first=false;if(s?.draft)open({...s.draft,st:ev.find(e=>e.id===s.id)?.st},s.id,s.o,s.state)}},
- ()=>{clearTimeout(t);write=false;render();$('stat').textContent='Se perdió la conexión. Recargá la página para volver a editar.'})};
-const hot=self.claude?.hot;hot?.snapshot(()=>({v,m,wk,q:$('q').value,draft:$('dlg').open?form():null,id:editId,o:occD,state:$('e-state').value}));
+ let first=true,got=0;const t=setTimeout(()=>{$('stat').textContent='Los datos tardan en cargar. Puede que falte información.'},10000);
+ const bad=()=>{clearTimeout(t);write=false;render();$('stat').textContent='Se perdió la conexión. Recargá la página para volver a editar.'};
+ const sub=(c,bit,f)=>db.collection(c).onSnapshot(q=>{f(q.docs.map(d=>({...d.data(),id:d.id})));if(!q.metadata.fromCache){got|=bit;if(got===3){clearTimeout(t);write=true;$('stat').textContent=ev.length?'':'Todavía no hay clases. Tocá un día u horario para agregar la primera.'}}render();
+  if(write&&first){first=false;const e=s?.draft&&ev.find(e=>e.id===s.id);if(s?.draft)open({...s.draft,st:e?.st,am:e?.am,pl:e?.pl},s.id,s.o,s.state);if(s?.pay)openPay(s.pay,s.payId);if(s?.rain)openRain(s.rain.day,s.rain)}},bad);
+ sub('events',1,a=>{ev=a;free=a.filter(e=>e.type==='libre').flatMap(e=>range(e).map(x=>({a:x.a,b:x.b,t:mins(e.time),l:dur(e)})))});sub('payments',2,a=>pays=a)};
+const hot=self.claude?.hot;hot?.snapshot(()=>({v,m,wk,q:$('q').value,draft:$('dlg').open?form():null,id:editId,o:occD,state:{s:$('e-state').value,pl:$('e-pl').value,am:$('e-am').value,paid:$('e-paid').checked},pay:$('pd').open?pform():null,payId,rain:$('rd').open?{day:$('r-day').value,kind:$('r-kind').value,from:$('r-from').value,to:$('r-to').value}:null}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
