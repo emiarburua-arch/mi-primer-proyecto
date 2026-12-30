@@ -27,8 +27,18 @@ GX, GY = W+GA, H+GF
 o.append(f'<path d="M{X(W)} {Y(GY-GL)} H{X(GX)} V{Y(GY)} H{X(0)} V{Y(H)} H{X(W)}Z" fill="#f4f1ea" stroke="#70777d" stroke-width=".3"/>')
 line(W,H,W,GY,s='#70777d',w=.15,d='1 .7')
 o.append(f'<path d="M{X(0)} {Y(H)} H{X(E)} V{Y(GY-E)} H{X(.6)} V{Y(GY)} H{X(0)}Z" fill="#4a5055" stroke="{INK}" stroke-width=".3"/>')
-rect(E+.03,H+1.2,E+.75,H+2.4,s=EST,w=.25,d='1 .7'); text(.55,H+1.78,'parrilla',2.1); text(.55,H+1.93,'(posición ?)',1.7,c=EST)
-text(4.6,H+1.75,'GALERÍA',4.2,b=700); text(4.6,H+2.0,'fondo: 3,00 × 7,00 m',2.3)
+# parrilla contra la parecita del fondo, lavarropas del lado de la casa, barra con bacha enfrente
+PL, PP, PASO, PB = 1.80, .70, 1.10, .60     # largo (dado), profundidad, paso, profundidad de la barra
+P1y = GY-E; P0y = P1y-PL; XB0 = E+PP+PASO
+rect(E,P0y,E+PP,P1y,f='#eceff0',w=.25); rect(E+.10,P0y+.25,E+PP-.08,P1y-.25,f='#fff',w=.2)
+for q in range(1,9): line(E+.10,P0y+.25+q*(PL-.5)/9,E+PP-.08,P0y+.25+q*(PL-.5)/9,s='#9aa1a6',w=.15)
+rect(E+.17,P0y+.68,E+PP-.15,P1y-.68,f='#fff',s='none'); text(E+.36,(P0y+P1y)/2+.03,'PARRILLA',1.9,b=700,r=-90)
+rect(E+.05,H+.05,E+.65,H+.65,f='#fff',w=.25); o.append(f'<circle cx="{X(E+.35)}" cy="{Y(H+.35)}" r="4.6" fill="none" stroke="{INK}" stroke-width=".2"/>')
+text(E+.35,H+.80,'lavarropas',1.9)
+rect(XB0,P0y,XB0+PB,P1y,f='#eceff0',w=.25); rect(XB0+.10,P1y-.65,XB0+.50,P1y-.15,f='#fff',w=.2); text(XB0+.30,P1y-.37,'bacha',1.8)
+text(XB0+.34,P0y+.6,'BARRA',2.5,b=700,r=-90)
+MED.add((P0y,P1y)); dimv(XB0+PB+.35,[H,P0y,P1y],PRO); dimh(P0y+.35,[E+PP,XB0],PRO)
+text(5.1,H+1.75,'GALERÍA',4.2,b=700); text(5.1,H+2.0,'fondo: 3,00 × 7,00 m',2.3)
 text(W+2.1,4.6,'GALERÍA',4.2,b=700); text(W+2.1,4.85,'lateral: 3,50 × 10,00 m',2.3)
 dimh(GY+.75,[W,GX],INK); dimv(GX+.45,[GY-GL,GY],INK); dimv(-.48,[H,GY],INK)
 # muros
@@ -114,7 +124,7 @@ dimh(-.38,[0]+side('E')+[XS]+side('F')+[W]); dimh(-.75,[0,XS,W])
 dimh(GY+.4,[0]+side('C')+[W]); dimh(GY+.75,[0,E,W-E,W],INK)
 dimv(W+.45,[RET]+side('D')+[H]); dimv(-.48,[0]+side('I')+[H]); dimv(-.9,[0,E,H-E,H],INK)
 # rótulo y planilla
-mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 10 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
+mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 11 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
 L=288; y=22
 def row(c,b=400,col=INK):
     for xx,t in zip((0,12,64),c): mm(L+xx,y,t,2.45,b=b,c=col)
@@ -134,7 +144,7 @@ def par(ls,c=INK):
 y+=1.5
 par(['Negro: medidas que diste (algunas aproximadas).'])
 par(['Naranja: estimado por fotos y croquis.','No usar para construir ni encargar muebles.'],EST)
-par(['Verde: propuesta de diseño (barra 1,50 × 0,90 m,','con 0,30 m de vuelo para dos banquetas).'],PRO)
+par(['Verde: propuesta de diseño. Barra de cocina 1,50 × 0,90 m,','con 0,30 m de vuelo. Parrilla de 0,70 m de profundidad','y barra de 0,60 m, con 1,10 m de paso entre las dos.'],PRO)
 par(['Paredes de 0,15 m. Interior 7,00 × 7,00 m;','exterior 7,30 × 7,30 m.'])
 par(['Escalera: 1,90 m de profundidad por descarte','(7,00 menos cocina, baño y dos paredes).'])
 y+=7; mm(L,y,'Medir primero',4,b=700); y+=1.5
@@ -142,6 +152,6 @@ par(['1. Profundidad de la escalera y ancho de cada tramo.'])
 par(['2. Del borde de PB2 a la esquina de la cocina: la','    barra queda a unos 0,15 m de esa abertura.'])
 par(['3. Vano del baño y puerta de entrada.'])
 par(['4. Altura de piso a techo (≈ 2,70 m por fotos).'])
-par(['5. Dónde empieza la galería lateral respecto del','    frente, y dónde va la parrilla en su pared.'])
+par(['5. Dónde empieza la galería lateral respecto del','    frente, y largo de la parecita de la parrilla.'])
 svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Liberation Sans, Arial, sans-serif"><rect width="420" height="297" fill="#fff"/>{"".join(o)}</svg>'
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'planta_baja.svg'),'w').write(svg)
