@@ -189,9 +189,9 @@ for y in (5.93,6.48):
     for dx, dy in ((-.11,-.11),(.11,-.11),(.11,.11),(-.11,.11)): cyl(3.36+dx,y+dy,0,.62,.011,'negro',12)
 # ---------- living comedor ----------
 box(4.15,1.55,.001,6.65,3.95,.015,'alfombra')
-box(4.15,1.70,.10,5.05,3.70,.42,'tela',.05); box(4.15,1.70,.35,4.40,3.70,.82,'tela',.07)
-for a, b in ((1.70,1.90),(3.50,3.70)): box(4.15,a,.12,5.05,b,.60,'tela',.05)
-for a in (1.92,2.71): box(4.40,a,.40,5.06,a+.77,.54,'tela',.05)
+box(4.36,1.91,.10,5.03,3.49,.30,'tela',.02); box(4.15,1.70,.08,4.37,3.70,.80,'tela',.05)
+for a, b in ((1.70,1.90),(3.50,3.70)): box(4.375,a,.08,5.05,b,.58,'tela',.04)
+for a in (1.92,2.71): box(4.38,a,.30,5.06,a+.77,.44,'tela',.05)
 box(5.45,2.25,.30,6.0,3.15,.34,'roble',.005); 
 for x in (5.5,5.92):
     for y in (2.3,3.07): box(x,y,.015,x+.03,y+.03,.30,'negro')
@@ -238,7 +238,8 @@ mesh('pared parrilla',[(0,H,-.14),(E,H,-.14),(E,GY,-.14),(0,GY,-.14),(0,H,U(0)-.
 p0, p1 = GY-E-1.8, GY-E; xp = E+.70
 box(E,p0,-.02,xp,p0+.12,.85,'ladrillo'); box(E,p1-.12,-.02,xp,p1,.85,'ladrillo'); box(E,p0,.80,xp,p1,.90,'hormigon')
 box(E,p0,.90,xp,p0+.12,1.75,'ladrillo'); box(E,p1-.12,.90,xp,p1,1.75,'ladrillo'); box(E,p0+.12,.90,E+.08,p1-.12,1.75,'brasa')
-box(E,p0,1.75,xp,p1,1.88,'negro'); mesh('campana',[(E,p0,1.88),(xp,p0,1.88),(xp,p1,1.88),(E,p1,1.88),(E,p0+.55,2.45),(E+.45,p0+.55,2.45),(E+.45,p1-.55,2.45),(E,p1-.55,2.45)],F6,'ext')
+box(E,p0,1.75,xp,p1,1.83,'negro')
+mesh('frente parrilla',[(E,p0,1.83),(xp,p0,1.83),(xp,p1,1.83),(E,p1,1.83)]+[(x,y,U(y-H)-.01) for x,y in ((E,p0),(xp,p0),(xp,p1),(E,p1))],F6,'ext')   # recta hasta el techo
 box(E,p0+.60,2.40,E+.40,p1-.60,3.6,'ext'); box(E-.05,p0+.55,3.7,E+.45,p1-.55,3.74,'negro'); 
 for a in (p0+.62,p1-.66): box(E+.02,a,3.6,E+.06,a+.04,3.7,'negro')
 for i in range(30): box(E+.12,p0+.18+i*.05,1.08,xp-.05,p0+.188+i*.05,1.088,'inox')
@@ -275,19 +276,24 @@ VISTAS = {
  'frente': ((13.5,-10.5,1.7),(5.0,3.0,2.7),30,.0,-60,38),
  'fondo': ((16.0,17.5,2.2),(5.2,6.6,2.3),30,.0,50,38),
  'aerea': ((17,17,12),(5.0,5.2,1.6),33,.0,40,48),
- 'living': ((6.6,6.85,1.5),(4.1,1.2,1.05),19,1.7,60,35),
- 'cocina': ((6.7,3.3,1.5),(1.4,6.3,.95),20,1.7,60,35),
+ 'living': ((5.0,9.0,1.5),(4.85,1.0,1.18),25,1.7,60,35,2.0),    # último valor: corte de cámara (saca la pared de atrás)
+ 'cocina': ((9.1,5.15,1.5),(1.0,5.25,1.15),25,1.7,60,35,2.1),
+ 'planta': ((3.65,3.65,14),(3.65,3.65,0),0,.7,60,60,11.9),        # desde arriba, cortada a 2,10 m
  'parrilla': ((6.6,9.3,1.6),(.6,8.6,1.25),21,1.3,60,30),
 }
 args = sys.argv[1:]; out = args.pop(0); opt = lambda k, d: int(args.pop(args.index(k)+1)) if k in args else d
 ns, an = opt('--muestras', 96), opt('--ancho', 1600)
 views = [a for a in args if a in VISTAS]
-sc.render.engine = 'CYCLES'; sc.cycles.samples = ns; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8; sc.cycles.transparent_max_bounces = 16
+sc.render.engine = 'CYCLES'; sc.cycles.samples = ns; sc.cycles.use_denoising = True; sc.cycles.adaptive_threshold = .04; sc.cycles.max_bounces = 8; sc.cycles.transparent_max_bounces = 16
 sc.cycles.sample_clamp_indirect = 5; sc.render.resolution_x = an; sc.render.resolution_y = an*5//8; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 for n in views:
-    p, t, l, ex, az, el = VISTAS[n]; cam.data.lens = l; cam.location = (p[0],-p[1],p[2])
-    cam.rotation_euler = (Vector((t[0],-t[1],t[2]))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.clip_start = .05
+    p, t, l, ex, az, el, *ck = VISTAS[n]; top = n == 'planta'; cam.data.type = 'ORTHO' if top else 'PERSP'; cam.data.ortho_scale = 12.6
+    if not top: cam.data.lens = l
+    for o in sc.objects: o.hide_render = top and o.type == 'MESH' and min((o.matrix_world @ Vector(c)).z for c in o.bound_box) > 1.6
+    cam.location = (p[0],-p[1],p[2])
+    cam.rotation_euler = (Vector((t[0],-t[1],t[2]))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.clip_start = ck[0] if ck else .05
+    if top: cam.rotation_euler = (0,0,0)
     soles(math.radians(az), math.radians(el)); sc.view_settings.exposure = ex
     sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 93
     sc.render.filepath = os.path.join(out, n+'.jpg'); bpy.ops.render.render(write_still=True)
