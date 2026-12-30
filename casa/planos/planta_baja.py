@@ -1,9 +1,10 @@
 """Planta baja, A3 apaisado 1:50. Unidades: metros. x desde la izquierda del croquis, y desde el frente.
 Uso: python3 planta_baja.py  -> planta_baja.svg   (editar las medidas de abajo y volver a correr)"""
-import math, os
+import os
+from comun import *
 W = H = 7.30               # exterior: 7,00 interior + 2 paredes
 E = T = .15                # espesor de todas las paredes
-XS, RET = 3.30, .25        # ancho exterior del volumen de escalera / retiro del frente
+XS, RET = 3.15, .25        # ancho exterior del volumen de escalera / retiro del frente
 BX = E+2.50+T              # baño 2,50 x 2,00 interior
 BY1 = H-E-2.80             # cocina 3,00 x 2,80 interior
 BY0 = BY1-T-2.00-T
@@ -11,38 +12,15 @@ S1 = E+(BY0-E)/2           # la escalera ocupa el resto: dos tramos iguales
 # barra: a la altura de la mesada; largo desde la pared del fondo, mueble + vuelo para sentarse
 BL, BM, BV, HM = 1.50, .60, .30, .90
 B1 = E+3.00; B0 = B1-BV-BM; BYI = H-E-BL
-PRO = '#2e7d4f'
 # id: (lado, desde, hasta, tipo)
 AB = {
  'P1': ('F', 3.55, 4.45, 'puerta'), 'V1': ('F', 5.00, 6.50, 'v'),
  'V2': ('E', .35, .85, 'v'), 'V3': ('E', 2.35, 2.85, 'v'),
  'V4': ('D', .95, 1.45, 'v'), 'PB1': ('D', 4.65, 6.65, 'c'),
  'PB2': ('C', 3.30, 4.80, 'c'), 'V5': ('C', 6.25, 6.75, 'v'),
- 'V6': ('C', .30, 1.50, 'v'), 'V7': ('I', 5.68, 6.88, 'v'), 'V8': ('I', 2.89, 3.50, 'v'),
+ 'V6': ('C', .30, 1.50, 'v'), 'V7': ('I', 5.68, 6.88, 'v'), 'V8': ('I', 2.90, 3.50, 'v'),
 }
-MED = {(a, b) for k, (_, a, b, _t) in AB.items() if k not in ('P1', 'V8')}   # anchos dados por el dueño
-K, OX, OY = 20, 31, 36     # 1 m = 20 mm (1:50)
-o = []
-X = lambda x: OX + x*K
-Y = lambda y: OY + y*K
-INK, EST, BLU = '#1d2226', '#a8480f', '#2f6f9f'
-def rect(x0, y0, x1, y1, f='none', s=INK, w=.25, d=''):
-    o.append(f'<rect x="{X(x0):.2f}" y="{Y(y0):.2f}" width="{(x1-x0)*K:.2f}" height="{(y1-y0)*K:.2f}" fill="{f}" stroke="{s}" stroke-width="{w}" stroke-dasharray="{d}"/>')
-def line(x0, y0, x1, y1, s=INK, w=.2, d=''):
-    o.append(f'<line x1="{X(x0):.2f}" y1="{Y(y0):.2f}" x2="{X(x1):.2f}" y2="{Y(y1):.2f}" stroke="{s}" stroke-width="{w}" stroke-dasharray="{d}"/>')
-def mm(x, y, t, sz=2.6, a='start', c=INK, b=400, r=0):
-    tr = f' transform="rotate({r} {x:.2f} {y:.2f})"' if r else ''
-    o.append(f'<text x="{x:.2f}" y="{y:.2f}" font-size="{sz}" text-anchor="{a}" fill="{c}" font-weight="{b}"{tr}>{t}</text>')
-def text(x, y, t, sz=2.6, a='middle', c=INK, b=400, r=0): mm(X(x), Y(y), t, sz, a, c, b, r)
-def num(v): return f'{v:.2f}'.replace('.', ',')
-def dimh(y, pts, c=EST):
-    line(pts[0], y, pts[-1], y, c, .15)
-    for p in pts: line(p-.05, y+.05, p+.05, y-.05, c, .3)
-    for a, b in zip(pts, pts[1:]): text((a+b)/2, y-.06, num(b-a), 1.9 if b-a < .4 else 2.2, c=INK if (a, b) in MED else c)
-def dimv(x, pts, c=EST):
-    line(x, pts[0], x, pts[-1], c, .15)
-    for p in pts: line(x-.05, p+.05, x+.05, p-.05, c, .3)
-    for a, b in zip(pts, pts[1:]): text(x-.06, (a+b)/2, num(b-a), 1.9 if b-a < .4 else 2.2, c=INK if (a, b) in MED else c, r=-90)
+MED.update({(a, b) for k, (_, a, b, _t) in AB.items() if k != 'P1'})   # anchos dados por el dueño
 # galería en L (se dibuja primero, debajo de todo)
 GA, GL, GF = 3.50, 10.0, 3.00      # ancho lateral, largo lateral, profundidad del fondo
 GX, GY = W+GA, H+GF
@@ -88,7 +66,7 @@ line(.95,BY0+T,.95,BY1-T,w=.2,d='1 .7'); text(.55,3.92,'desnivel',1.9); text(.55
 # escalera: tramo 1 sube desde el living hacia la izquierda; tramo 2 pasa por arriba
 for i in range(8): line(1.1+i*.27,E,1.1+i*.27,S1,w=.2)
 line(1.1,S1,2.99,S1,w=.3)
-pts=[(2.99,E),(3.15,E),(3.15,.40),(3.45,.40),(3.28,S1+.12),(2.99,S1+.12)]
+pts=[(2.99,.40),(3.45,.40),(3.28,S1+.12),(2.99,S1+.12)]
 o.append('<path d="M'+' L'.join(f'{X(a)} {Y(b)}' for a,b in pts)+'Z" fill="#fff" stroke="#1d2226" stroke-width=".25"/>')
 for i in range(5): line(1.1+i*.27,S1,1.1+i*.27,BY0,w=.15,s='#70777d',d='1 .7')
 line(E,S1,1.1,S1,w=.2,d='1 .7')
@@ -136,7 +114,7 @@ dimh(-.38,[0]+side('E')+[XS]+side('F')+[W]); dimh(-.75,[0,XS,W])
 dimh(GY+.4,[0]+side('C')+[W]); dimh(GY+.75,[0,E,W-E,W],INK)
 dimv(W+.45,[RET]+side('D')+[H]); dimv(-.48,[0]+side('I')+[H]); dimv(-.9,[0,E,H-E,H],INK)
 # rótulo y planilla
-mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 8 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
+mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 10 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
 L=288; y=22
 def row(c,b=400,col=INK):
     for xx,t in zip((0,12,64),c): mm(L+xx,y,t,2.45,b=b,c=col)
@@ -145,9 +123,9 @@ row(('Cód.','Tipo','Medida (m)'),700);
 for c in [('P1','Puerta de entrada','0,90 × 2,05'),('P2','Vano del baño (sin puerta)','1,40 × 2,10'),
  ('V1','Ventana living','1,50 × 1,50'),('V2 V3','Paños verticales, escalera','0,50 × 1,50'),
  ('V4','Paño vertical, living','0,50 × 1,50'),('V5','Paño vertical, comedor','0,50 × 1,50'),
- ('V6','Corrediza cocina, fondo','1,20 × 0,40'),('V7','Corrediza cocina, lateral','1,20 × 0,40'),('V8','Ventana alta del baño','0,60 × 0,45'),
+ ('V6','Corrediza cocina, fondo','1,20 × 0,40'),('V7','Corrediza cocina, lateral','1,20 × 0,40'),('V8','Ventana alta del baño','0,60 × 0,40'),
  ('PB1','Ventana balcón lateral','2,00 × 2,00'),('PB2','Ventana balcón al fondo','1,50 × 2,00')]:
-    y+=2; o.append(f'<line x1="{L}" y1="{y-.4}" x2="{L+95}" y2="{y-.4}" stroke="#cfd4d7" stroke-width=".15"/>'); y+=3.6; row(c if c[0] not in ('P1','P2','V8') else c[:2]); (c[0] in ('P1','P2','V8')) and mm(L+64,y,c[2],2.45,c=EST)
+    y+=2; o.append(f'<line x1="{L}" y1="{y-.4}" x2="{L+95}" y2="{y-.4}" stroke="#cfd4d7" stroke-width=".15"/>'); y+=3.6; row(c if c[0] not in ('P1','P2') else c[:2]); (c[0] in ('P1','P2')) and mm(L+64,y,c[2],2.45,c=EST)
 y+=9; mm(L,y,'Cómo leerlo',4,b=700)
 def par(ls,c=INK):
     global y
@@ -162,7 +140,7 @@ par(['Escalera: 1,90 m de profundidad por descarte','(7,00 menos cocina, baño y
 y+=7; mm(L,y,'Medir primero',4,b=700); y+=1.5
 par(['1. Profundidad de la escalera y ancho de cada tramo.'])
 par(['2. Del borde de PB2 a la esquina de la cocina: la','    barra queda a unos 0,15 m de esa abertura.'])
-par(['3. Vano y ventana del baño, y puerta de entrada.'])
+par(['3. Vano del baño y puerta de entrada.'])
 par(['4. Altura de piso a techo (≈ 2,70 m por fotos).'])
 par(['5. Dónde empieza la galería lateral respecto del','    frente, y dónde va la parrilla en su pared.'])
 svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Liberation Sans, Arial, sans-serif"><rect width="420" height="297" fill="#fff"/>{"".join(o)}</svg>'
