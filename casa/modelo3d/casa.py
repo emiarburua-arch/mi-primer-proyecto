@@ -43,19 +43,28 @@ def wood(n, a, b_, along_x=True, plank=.18):
     br.inputs['Color1'].default_value = (*a, 1); br.inputs['Color2'].default_value = (*b_, 1); br.inputs['Mortar'].default_value = (*[c*.5 for c in a], 1)
     nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], br.inputs['Vector'])
     nt.links.new(br.outputs['Color'], bs.inputs['Base Color'])
-mat('ext', (.72,.69,.63), .9, bump=.25, scale=60)
+mat('ext', (.47,.48,.48), .9, bump=.25, scale=60)
 mat('volumen', (.33,.31,.28), .9, bump=.35, scale=45)
 mat('int', (.86,.85,.82), .85); mat('cielo', (.9,.9,.89), .9)
-mat('moldura', (.82,.80,.75), .85)
+mat('moldura', (.66,.67,.67), .85)
 mat('negro', (.012,.012,.013), .4, .3); mat('chapa', (.16,.17,.18), .45, .7)
 mat('chapanegra', (.014,.014,.015), .38, .5); mat('hormigon', (.42,.41,.39), .8, noise=(.50,.49,.47), bump=.1, scale=4)
 mat('pasto', (.055,.12,.022), 1, noise=(.11,.20,.045), bump=1, scale=9)
-mat('mesada', (.80,.79,.77), .25, noise=(.74,.73,.71), scale=3)
+mat('mesada', (.085,.087,.09), .3, noise=(.12,.122,.125), scale=5); mat('negromate', (.022,.022,.023), .55); mat('junta', (.004,.004,.004), .8)
+mat('grisparrilla', (.20,.20,.20), .85, bump=.2, scale=40)
 mat('inox', (.55,.56,.57), .3, 1); mat('tela', (.36,.37,.36), .95, bump=.3, scale=200)
 mat('alfombra', (.68,.64,.56), 1, bump=.5, scale=150); mat('ladrillo', (.30,.12,.07), .9, noise=(.42,.18,.10), scale=8)
 mat('brasa', (.05,.045,.04), .9); mat('luz', (1,.86,.68), emit=12); mat('blanco', (.85,.85,.85), .3)
 mat('tronco', (.12,.08,.05), .9); mat('hoja', (.04,.09,.025), .9, noise=(.08,.15,.04), scale=3, bump=1)
-wood('piso', (.42,.30,.19), (.50,.37,.25), False); wood('roble', (.40,.26,.14), (.46,.31,.18), True, 3)
+wood('piso', (.40,.40,.39), (.43,.43,.42), False, .60)          # porcelanato gris cemento 60 x 120
+q = next(n for n in M['piso'].node_tree.nodes if n.type == 'TEX_BRICK'); q.offset = 0; q.inputs['Mortar'].default_value = (.27,.27,.26,1); q.inputs['Mortar Size'].default_value = .002
+next(n for n in M['piso'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = .38
+def tabla(n, a, b_):
+    m = mat(n, a, .55, noise=b_, bump=.15, scale=1); nt = m.node_tree
+    nz = next(q for q in nt.nodes if q.type == 'TEX_NOISE'); tc = next(q for q in nt.nodes if q.type == 'TEX_COORD'); mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (45,45,1.6); nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
+for i, (a, b_) in enumerate([((.30,.155,.070),(.38,.21,.105)),((.26,.13,.058),(.34,.185,.09)),((.34,.185,.088),(.42,.24,.125)),((.28,.145,.066),(.35,.19,.095))]): tabla(f'tabla{i}', a, b_)
+wood('roble', (.40,.26,.14), (.46,.31,.18), True, 3)
 wood('puerta', (.10,.045,.02), (.13,.06,.03), True, .15)
 g = bpy.data.materials.new('vidrio'); g.use_nodes = True; nt = g.node_tree; nt.nodes.clear()
 ou = nt.nodes.new('ShaderNodeOutputMaterial'); mx = nt.nodes.new('ShaderNodeMixShader'); tr = nt.nodes.new('ShaderNodeBsdfTransparent')
@@ -126,6 +135,11 @@ s = .006
 wall('x',E,XM,E,0,N2+CIEL,'int',front_v,th=s); wall('x',XM,W-E,RET+E,0,CIEL,'int',[P1,V1],th=s)
 wall('y',RET+E,H-E,W-E-s,0,CIEL,'int',[V4,PB1],th=s); wall('y',Y1,H-E,W-E-s,N2,N2+CIEL,'int',[V12],th=s)
 wall('x',E,W-E,H-E-s,0,N2+CIEL,'int',[b[:4] for b in back],th=s); wall('y',E,H-E,E,0,N2+CIEL,'int',[b[:4] for b in left],th=s)
+# revestimiento símil madera: tablas verticales de 14 cm sobre el sector de la escalera
+import random as rnd; rnd.seed(7)
+nt_ = 23; aw = (XM+E+.02)/nt_
+for i in range(nt_): wall('x',i*aw+.003,(i+1)*aw-.003,-.022,-.10,9,f'tabla{rnd.randrange(4)}',front_v,th=.022,top=lambda x: roof(x)-.005,n='tabla')
+for i in range(2): wall('y',i*.125+.003,(i+1)*.125-.003,XM+E,-.10,9,f'tabla{rnd.randrange(4)}',th=.022,top=lambda x: roof(x)-.005,n='tabla')
 for i, (a, b, c, d) in enumerate(front_v): window('x',a,b,0,c,d)
 window('x',*V1[:2],RET,*V1[2:],2,-1); window('y',*V4[:2],W-E,*V4[2:],1,1); window('y',*PB1[:2],W-E,*PB1[2:],2,1); window('y',*V12[:2],W-E,*V12[2:],1,1)
 for a, b, c, d, h in back: window('x',a,b,H-E,c,d,h,1)
@@ -173,13 +187,13 @@ def rail(p, q, h=.92):
 rail((2.95,S1+.03,A*2),(1.15,S1-.03,A*8.7)); rail((1.12,S1+.03,A*10.5),(2.18,S1+.03,A*14.8)); rail((2.18,S1+.03,A*15),(XM,S1+.03,A*15))
 # ---------- cocina ----------
 hm = .90
-def mueble(x0, y0, x1, y1, front):
-    box(x0,y0,.10,x1,y1,hm-.03,'roble'); box(x0+.04,y0+.04,0,x1-.04,y1-.04,.10,'negro')
-mueble(E+.01,5.2,.74,H-E-.01,'x'); mueble(.74,6.56,2.26,H-E-.01,'y'); mueble(2.26,5.67,2.84,H-E-.01,'x')
+def mueble(x0, y0, x1, y1, front, m='negromate'):
+    box(x0,y0,.10,x1,y1,hm-.03,m); box(x0+.04,y0+.04,0,x1-.04,y1-.04,.10,'negro')
+mueble(E+.01,5.2,.74,H-E-.01,'x'); mueble(.74,6.56,2.26,H-E-.01,'y'); mueble(2.26,5.67,2.84,H-E-.01,'x','roble')
 box(E+.01,5.18,hm-.03,.76,H-E-.01,hm,'mesada',.003); box(.76,6.54,hm-.03,2.24,H-E-.01,hm,'mesada',.003); box(2.24,5.65,hm-.03,3.15,H-E-.01,hm,'mesada',.003)
-for y in (5.7,6.2): box(.735,y,.12,.742,y+.006,hm-.05,'negro')
-for x in (1.25,1.6): box(x,6.553,.12,x+.006,6.562,hm-.05,'negro')
-for y in (6.15,6.65): box(2.838,y,.12,2.845,y+.006,hm-.05,'negro')
+for y in (5.7,6.2): box(.735,y,.12,.742,y+.006,hm-.05,'junta')
+for x in (1.25,1.6): box(x,6.553,.12,x+.006,6.562,hm-.05,'junta')
+for y in (6.15,6.65): box(2.838,y,.12,2.845,y+.006,hm-.05,'junta')
 box(1.60,6.55,.12,2.16,6.58,hm-.06,'inox'); box(1.62,6.64,hm,2.14,7.06,hm+.012,'negro')
 box(.27,6.02,hm-.001,.67,6.55,hm+.004,'inox',.002); cyl(.24,6.28,hm,hm+.28,.012,'negro'); box(.24,6.268,hm+.27,.44,6.292,hm+.29,'negro')
 box(E+.03,4.42,.02,.83,5.10,1.80,'inox',.01); box(.83,4.45,1.10,.845,4.47,1.75,'negro')
@@ -236,8 +250,8 @@ for x, y, d in ((GX-.1,.35,3.4),(GX-.1,3.6,3.4),(GX-.1,6.9,3.4),(GX-.1,GY-.1,3.4
 mesh('pared parrilla',[(0,H,-.14),(E,H,-.14),(E,GY,-.14),(0,GY,-.14),(0,H,U(0)-.01),(E,H,U(0)-.01),(E,GY,U(3)-.01),(0,GY,U(3)-.01)],F6,'ext'); box(E,GY-E,-.14,.60,GY,U(3)-.01,'ext')
 # parrilla de 1,80
 p0, p1 = GY-E-1.8, GY-E; xp = E+.70
-box(E,p0,-.02,xp,p0+.12,.85,'ladrillo'); box(E,p1-.12,-.02,xp,p1,.85,'ladrillo'); box(E,p0,.80,xp,p1,.90,'hormigon')
-box(E,p0,.90,xp,p0+.12,1.75,'ladrillo'); box(E,p1-.12,.90,xp,p1,1.75,'ladrillo'); box(E,p0+.12,.90,E+.08,p1-.12,1.75,'brasa')
+box(E,p0,-.02,xp,p0+.12,.85,'grisparrilla'); box(E,p1-.12,-.02,xp,p1,.85,'grisparrilla'); box(E,p0,.80,xp,p1,.90,'hormigon')
+box(E,p0,.90,xp,p0+.12,1.75,'grisparrilla'); box(E,p1-.12,.90,xp,p1,1.75,'grisparrilla'); box(E,p0+.12,.90,E+.08,p1-.12,1.75,'brasa')
 box(E,p0,1.75,xp,p1,1.83,'negro')
 mesh('frente parrilla',[(E,p0,1.83),(xp,p0,1.83),(xp,p1,1.83),(E,p1,1.83)]+[(x,y,U(y-H)-.01) for x,y in ((E,p0),(xp,p0),(xp,p1),(E,p1))],F6,'ext')   # recta hasta el techo
 box(E,p0+.60,2.40,E+.40,p1-.60,3.6,'ext'); box(E-.05,p0+.55,3.7,E+.45,p1-.55,3.74,'negro'); 
