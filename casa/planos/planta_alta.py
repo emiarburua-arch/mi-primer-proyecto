@@ -71,7 +71,7 @@ dimh(H+.4,[0,.70,2.20,6.25,6.95,W]); dimh(H+.8,[0,E,XM,XM+E,W-E,W]); dimh(H+1.15
 dimv(-.48,[0,3.05,3.65,H]); dimv(-.9,[0,E,S0,BA0,BA1,BA1+T,H-E,H])
 dimv(W+.45,[RET,Y1-E,Y1,H-E,H]); dimv(W+.85,[Y1,6.25,6.95,H])
 # rótulo y planilla
-mm(10,11,'PLANTA ALTA',5.4,b=700); mm(10,16,'Borrador 4 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
+mm(10,11,'PLANTA ALTA',5.4,b=700); mm(10,16,'Borrador 5 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
 L=226; y=22
 mm(L,11,'Aberturas',4,b=700); mm(L,16,'Ancho × alto. En naranja, lo estimado; en verde, propuesto',2.6,c=EST)
 def row(c,b=400,col=INK):
@@ -93,12 +93,13 @@ par(['Negro: medidas que diste (algunas aproximadas).'])
 par(['Naranja: estimado por fotos y croquis, o por descarte.','No usar para construir ni encargar muebles.'],EST)
 par(['Verde: propuesta para revisar.'],PRO)
 par(['Hab. 2: lo que queda después de restar hab. 1 y paredes.'])
+par(['Cielorraso plano a 2,60 m.'])
 par(['Las paredes coinciden con las de la planta baja.'])
 y+=7; mm(L,y,'Confirmar',4,b=700); y+=1.5
 par(['1. Por dónde se entra al baño (P6).'])
-par(['2. Altura libre en el lado más bajo del techo (hab. 2 y baño):','    por las fotos, unos 2,45 m. Define el cielorraso.'])
+par(['2. Altura libre en el lado más bajo del techo (hab. 2 y baño):','    por las fotos, unos 2,45 m. El cielorraso pedido es a 2,60 m.'])
 par(['3. Baño: si los 2,00 m van a lo largo del pasillo o a lo ancho.'])
 par(['4. Qué baranda lleva la escalera (línea naranja gruesa).'])
-par(['5. Altura del antepecho del balcón.'])
+par(['5. Antepecho del balcón: por las fotos, unos 0,30 m.'])
 svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Liberation Sans, Arial, sans-serif"><rect width="420" height="297" fill="#fff"/>{"".join(o)}</svg>'
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'planta_alta.svg'),'w').write(svg)

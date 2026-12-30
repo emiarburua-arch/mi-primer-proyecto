@@ -124,7 +124,7 @@ dimh(-.38,[0]+side('E')+[XS]+side('F')+[W]); dimh(-.75,[0,XS,W])
 dimh(GY+.4,[0]+side('C')+[W]); dimh(GY+.75,[0,E,W-E,W],INK)
 dimv(W+.45,[RET]+side('D')+[H]); dimv(-.48,[0]+side('I')+[H]); dimv(-.9,[0,E,H-E,H],INK)
 # rótulo y planilla
-mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 11 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
+mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 12 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
 L=288; y=22
 def row(c,b=400,col=INK):
     for xx,t in zip((0,12,64),c): mm(L+xx,y,t,2.45,b=b,c=col)
@@ -146,12 +146,12 @@ par(['Negro: medidas que diste (algunas aproximadas).'])
 par(['Naranja: estimado por fotos y croquis.','No usar para construir ni encargar muebles.'],EST)
 par(['Verde: propuesta de diseño. Barra de cocina 1,50 × 0,90 m,','con 0,30 m de vuelo. Parrilla de 0,70 m de profundidad','y barra de 0,60 m, con 1,10 m de paso entre las dos.'],PRO)
 par(['Paredes de 0,15 m. Interior 7,00 × 7,00 m;','exterior 7,30 × 7,30 m.'])
+par(['Cielorraso plano a 2,60 m. Galería: chapa negra inclinada','a la vista, con caída desde la casa hacia afuera.'])
 par(['Escalera: 1,90 m de profundidad por descarte','(7,00 menos cocina, baño y dos paredes).'])
 y+=7; mm(L,y,'Medir primero',4,b=700); y+=1.5
 par(['1. Profundidad de la escalera y ancho de cada tramo.'])
 par(['2. Del borde de PB2 a la esquina de la cocina: la','    barra queda a unos 0,15 m de esa abertura.'])
 par(['3. Vano del baño y puerta de entrada.'])
-par(['4. Altura de piso a techo (≈ 2,70 m por fotos).'])
-par(['5. Dónde empieza la galería lateral respecto del','    frente, y largo de la parecita de la parrilla.'])
+par(['4. Dónde empieza la galería lateral respecto del','    frente, y largo de la parecita de la parrilla.'])
 svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Liberation Sans, Arial, sans-serif"><rect width="420" height="297" fill="#fff"/>{"".join(o)}</svg>'
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'planta_baja.svg'),'w').write(svg)
