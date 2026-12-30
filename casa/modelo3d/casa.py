@@ -46,7 +46,7 @@ def wood(n, a, b_, along_x=True, plank=.18):
 mat('ext', (.47,.48,.48), .9, bump=.25, scale=60)
 mat('volumen', (.33,.31,.28), .9, bump=.35, scale=45)
 mat('int', (.86,.85,.82), .85); mat('cielo', (.9,.9,.89), .9)
-mat('moldura', (.66,.67,.67), .85)
+mat('moldura', (.50,.505,.505), .85)
 mat('negro', (.012,.012,.013), .4, .3); mat('chapa', (.16,.17,.18), .45, .7)
 mat('chapanegra', (.014,.014,.015), .38, .5); mat('hormigon', (.42,.41,.39), .8, noise=(.50,.49,.47), bump=.1, scale=4)
 mat('pasto', (.055,.12,.022), 1, noise=(.11,.20,.045), bump=1, scale=9)
@@ -56,21 +56,72 @@ mat('inox', (.55,.56,.57), .3, 1); mat('tela', (.36,.37,.36), .95, bump=.3, scal
 mat('alfombra', (.68,.64,.56), 1, bump=.5, scale=150); mat('ladrillo', (.30,.12,.07), .9, noise=(.42,.18,.10), scale=8)
 mat('brasa', (.05,.045,.04), .9); mat('luz', (1,.86,.68), emit=12); mat('blanco', (.85,.85,.85), .3)
 mat('tronco', (.12,.08,.05), .9); mat('hoja', (.04,.09,.025), .9, noise=(.08,.15,.04), scale=3, bump=1)
-wood('piso', (.40,.40,.39), (.43,.43,.42), False, .60)          # porcelanato gris cemento 60 x 120
-q = next(n for n in M['piso'].node_tree.nodes if n.type == 'TEX_BRICK'); q.offset = 0; q.inputs['Mortar'].default_value = (.27,.27,.26,1); q.inputs['Mortar Size'].default_value = .002
-next(n for n in M['piso'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = .38
-def tabla(n, a, b_):
-    m = mat(n, a, .55, noise=b_, bump=.15, scale=1); nt = m.node_tree
-    nz = next(q for q in nt.nodes if q.type == 'TEX_NOISE'); tc = next(q for q in nt.nodes if q.type == 'TEX_COORD'); mp = nt.nodes.new('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (45,45,1.6); nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
-for i, (a, b_) in enumerate([((.30,.155,.070),(.38,.21,.105)),((.26,.13,.058),(.34,.185,.09)),((.34,.185,.088),(.42,.24,.125)),((.28,.145,.066),(.35,.19,.095))]): tabla(f'tabla{i}', a, b_)
-wood('roble', (.40,.26,.14), (.46,.31,.18), True, 3)
-wood('puerta', (.10,.045,.02), (.13,.06,.03), True, .15)
+REC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recursos')
+def foto(n, img, tile, modo='box', sat=1, val=1, tinte=(1,1,1), rough=.6, bump=.3, manchas=0, azar=0, suciedad=False, junta=None, norm=None):
+    """material con textura fotográfica en coordenadas reales. modo: box, o dirección de la veta (vert, x, y)"""
+    m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; N = nt.nodes.new; K = nt.links.new
+    b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = rough
+    tc = N('ShaderNodeTexCoord'); oi = N('ShaderNodeObjectInfo'); im = N('ShaderNodeTexImage')
+    im.image = bpy.data.images.load(os.path.join(REC, img), check_existing=True); P = tc.outputs['Object']
+    def math_(op, a, c):
+        q = N('ShaderNodeMath'); q.operation = op
+        for k, z in enumerate((a, c)):
+            if isinstance(z, (int, float)): q.inputs[k].default_value = z
+            else: K(z, q.inputs[k])
+        return q.outputs[0]
+    if modo == 'box':
+        im.projection = 'BOX'; im.projection_blend = .1; mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1/tile,)*3; K(P, mp.inputs['Vector']); K(mp.outputs[0], im.inputs['Vector'])
+    else:
+        sx = N('ShaderNodeSeparateXYZ'); K(P, sx.inputs[0]); X, Y, Z_ = sx.outputs; cb = N('ShaderNodeCombineXYZ')
+        u, v = {'vert': (Z_, math_('ADD',X,Y)), 'x': (X, math_('ADD',Y,Z_)), 'y': (Y, math_('ADD',X,Z_))}[modo]
+        K(math_('ADD', math_('DIVIDE',u,tile), math_('MULTIPLY',oi.outputs['Random'],7.3)), cb.inputs[0]); K(math_('ADD', math_('DIVIDE',v,tile), math_('MULTIPLY',oi.outputs['Random'],3.7)), cb.inputs[1]); K(cb.outputs[0], im.inputs['Vector'])
+    hs = N('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = sat; hs.inputs['Value'].default_value = val; K(im.outputs['Color'], hs.inputs['Color']); col = hs.outputs[0]
+    def por(col, fac):
+        vm = N('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY'; K(col, vm.inputs[0])
+        if isinstance(fac, tuple): vm.inputs[1].default_value = fac
+        else: K(fac, vm.inputs[1])
+        return vm.outputs[0]
+    if norm is not None:      # lleva la textura a promedio 1 con contraste norm: el color final es el tinte
+        import numpy as np
+        px = np.empty(len(im.image.pixels), 'f'); im.image.pixels.foreach_get(px); c = px.reshape(-1,4)[:,:3]; c = np.where(c < .04045, c/12.92, ((c+.055)/1.055)**2.4); k = c.mean(0)
+        col = im.outputs['Color']; g3 = N('ShaderNodeRGBToBW'); K(col, g3.inputs[0]); lum = float(k @ np.array((.2126,.7152,.0722)))
+        col = por(math_('ADD', 1-norm, math_('MULTIPLY', g3.outputs[0], norm/lum)), (1,1,1))
+    col = por(col, tinte)
+    if azar: col = por(col, math_('ADD', 1-azar, math_('MULTIPLY', oi.outputs['Random'], 2*azar)))
+    if manchas:
+        nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .9; nz.inputs['Detail'].default_value = 7; K(P, nz.inputs['Vector']); col = por(col, math_('ADD', 1-manchas, math_('MULTIPLY', nz.outputs[0], 2*manchas)))
+    if suciedad:      # salpicado de tierra en los primeros 40 cm
+        mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value = -.15; mr.inputs[2].default_value = .40; mr.inputs[3].default_value = .78; mr.inputs[4].default_value = 1; sz = N('ShaderNodeSeparateXYZ'); K(P, sz.inputs[0]); K(sz.outputs[2], mr.inputs[0]); col = por(col, mr.outputs[0])
+    alto = im.outputs['Color']
+    if junta:         # placas con junta
+        br = N('ShaderNodeTexBrick'); br.offset = 0; br.inputs['Scale'].default_value = 1; br.inputs['Brick Width'].default_value = junta[1]; br.inputs['Row Height'].default_value = junta[0]; br.inputs['Mortar Size'].default_value = .0018
+        br.inputs['Color1'].default_value = (.95,.95,.95,1); br.inputs['Color2'].default_value = (1.04,1.04,1.04,1); br.inputs['Mortar'].default_value = (.55,.55,.55,1); K(P, br.inputs['Vector']); col = por(col, br.outputs['Color'])
+    K(col, b.inputs['Base Color'])
+    bp = N('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .004; K(alto, bp.inputs['Height']); K(bp.outputs[0], b.inputs['Normal'])
+    M[n] = m; return m
+foto('ext','wall.plaster-white_color.jpg',.9,tinte=(.35,.355,.355),rough=.92,bump=.9,manchas=.07,suciedad=True,norm=.22)
+foto('int','wall.plaster-white_color.jpg',1.4,tinte=(.84,.83,.81),rough=.85,bump=.12,manchas=.015,norm=.04)
+foto('hormigon','floor.concrete_color.jpg',2.3,tinte=(.43,.42,.40),rough=.72,bump=.25,manchas=.14,norm=.35)
+foto('piso','floor.concrete_color.jpg',2.9,tinte=(.42,.415,.405),rough=.32,bump=.02,manchas=.05,junta=(.60,1.20),norm=.14)
+for i in range(4): foto(f'tabla{i}','floor.oak_color.jpg',1.25,'vert',sat=1.0,val=(.86,.74,.95,.80)[i],rough=.5,bump=.35,azar=.08)
+foto('roble','floor.oak_color.jpg',1.3,'y',sat=.85,tinte=(.98,.95,.84),rough=.42,bump=.15,azar=.03); foto('roblev','floor.oak_color.jpg',1.3,'vert',sat=.85,tinte=(.98,.95,.84),rough=.42,bump=.15,azar=.03)
+foto('puerta','floor.oak_color.jpg',1.3,'vert',sat=.8,val=.42,rough=.4,bump=.2)
+foto('alfombra','floor.carpet-wool_color.jpg',.27,tinte=(.62,.59,.54),rough=1,bump=1,norm=.7)
+foto('sabana','fabric.linen_color.jpg',.27,tinte=(.80,.79,.77),rough=.95,bump=.4,norm=.5)
+foto('pasto','pasto.jpg',2.2,tinte=(.052,.078,.019),rough=1,bump=1,manchas=.35,norm=.6)
+def trans(n, col, mezcla=.5):       # cortinas y hojas de pasto: dejan pasar luz
+    m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL')
+    b.inputs['Base Color'].default_value = (*col,1); b.inputs['Roughness'].default_value = .65; t = nt.nodes.new('ShaderNodeBsdfTranslucent'); t.inputs[0].default_value = (*col,1); mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = mezcla
+    nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(t.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); M[n] = m; return m, b, t
+trans('cortina', (.86,.85,.82), .45)
+m, b, t = trans('brizna', (.1,.2,.03), .35); nt = m.node_tree; oi = nt.nodes.new('ShaderNodeObjectInfo'); r = nt.nodes.new('ShaderNodeValToRGB')
+r.color_ramp.elements[0].color = (.050,.088,.017,1); r.color_ramp.elements[1].color = (.135,.165,.045,1); nt.links.new(oi.outputs['Random'], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color']); nt.links.new(r.outputs[0], t.inputs[0])
 g = bpy.data.materials.new('vidrio'); g.use_nodes = True; nt = g.node_tree; nt.nodes.clear()
 ou = nt.nodes.new('ShaderNodeOutputMaterial'); mx = nt.nodes.new('ShaderNodeMixShader'); tr = nt.nodes.new('ShaderNodeBsdfTransparent')
 gl = nt.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .01; fr = nt.nodes.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.45
 tr.inputs['Color'].default_value = (.93,.96,.95,1)
-for a, b in ((fr.outputs[0], mx.inputs[0]), (tr.outputs[0], mx.inputs[1]), (gl.outputs[0], mx.inputs[2]), (mx.outputs[0], ou.inputs[0])): nt.links.new(a, b)
+ge = nt.nodes.new('ShaderNodeNewGeometry'); af = nt.nodes.new('ShaderNodeMath'); af.operation = 'SUBTRACT'; af.inputs[0].default_value = 1; am = nt.nodes.new('ShaderNodeMath'); am.operation = 'MULTIPLY'   # la cara de salida no refleja
+for a, b in ((ge.outputs['Backfacing'], af.inputs[1]), (af.outputs[0], am.inputs[0]), (fr.outputs[0], am.inputs[1]), (am.outputs[0], mx.inputs[0]), (tr.outputs[0], mx.inputs[1]), (gl.outputs[0], mx.inputs[2]), (mx.outputs[0], ou.inputs[0])): nt.links.new(a, b)
 M['vidrio'] = g
 # ---------- geometría ----------
 def mesh(n, vs, fs, m, bevel=0):
@@ -83,7 +134,9 @@ def mesh(n, vs, fs, m, bevel=0):
         ob.modifiers.new('w', 'WEIGHTED_NORMAL')
     return ob
 F6 = [(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+BISEL = ('negro','moldura','roble','roblev','negromate','blanco','inox','puerta','grisparrilla')
 def box(x0, y0, z0, x1, y1, z1, m, bevel=0, n='pieza', top=None):
+    if not bevel and m in BISEL and min(abs(x1-x0),abs(y1-y0),abs(z1-z0)) > .012: bevel = .003
     t = top or (lambda x: z1)
     return mesh(n, [(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),(x0,y0,t(x0)),(x1,y0,t(x1)),(x1,y1,t(x1)),(x0,y1,t(x0))], F6, m, bevel)
 def cyl(x, y, z0, z1, r, m, seg=32):
@@ -189,7 +242,7 @@ rail((2.95,S1+.03,A*2),(1.15,S1-.03,A*8.7)); rail((1.12,S1+.03,A*10.5),(2.18,S1+
 hm = .90
 def mueble(x0, y0, x1, y1, front, m='negromate'):
     box(x0,y0,.10,x1,y1,hm-.03,m); box(x0+.04,y0+.04,0,x1-.04,y1-.04,.10,'negro')
-mueble(E+.01,5.2,.74,H-E-.01,'x'); mueble(.74,6.56,2.26,H-E-.01,'y'); mueble(2.26,5.67,2.84,H-E-.01,'x','roble')
+mueble(E+.01,5.2,.74,H-E-.01,'x'); mueble(.74,6.56,2.26,H-E-.01,'y'); mueble(2.26,5.67,2.84,H-E-.01,'x','roblev')
 box(E+.01,5.18,hm-.03,.76,H-E-.01,hm,'mesada',.003); box(.76,6.54,hm-.03,2.24,H-E-.01,hm,'mesada',.003); box(2.24,5.65,hm-.03,3.15,H-E-.01,hm,'mesada',.003)
 for y in (5.7,6.2): box(.735,y,.12,.742,y+.006,hm-.05,'junta')
 for x in (1.25,1.6): box(x,6.553,.12,x+.006,6.562,hm-.05,'junta')
@@ -198,30 +251,53 @@ box(1.60,6.55,.12,2.16,6.58,hm-.06,'inox'); box(1.62,6.64,hm,2.14,7.06,hm+.012,'
 box(.27,6.02,hm-.001,.67,6.55,hm+.004,'inox',.002); cyl(.24,6.28,hm,hm+.28,.012,'negro'); box(.24,6.268,hm+.27,.44,6.292,hm+.29,'negro')
 box(E+.03,4.42,.02,.83,5.10,1.80,'inox',.01); box(.83,4.45,1.10,.845,4.47,1.75,'negro')
 box(1.55,6.80,1.75,2.21,H-E-.01,CIEL,'inox',.005)
-for y in (5.93,6.48):
-    cyl(3.36,y,.62,.66,.17,'roble')
-    for dx, dy in ((-.11,-.11),(.11,-.11),(.11,.11),(-.11,.11)): cyl(3.36+dx,y+dy,0,.62,.011,'negro',12)
 # ---------- living comedor ----------
 box(4.15,1.55,.001,6.65,3.95,.015,'alfombra')
-box(4.36,1.91,.10,5.03,3.49,.30,'tela',.02); box(4.15,1.70,.08,4.37,3.70,.80,'tela',.05)
-for a, b in ((1.70,1.90),(3.50,3.70)): box(4.375,a,.08,5.05,b,.58,'tela',.04)
-for a in (1.92,2.71): box(4.38,a,.30,5.06,a+.77,.44,'tela',.05)
-box(5.45,2.25,.30,6.0,3.15,.34,'roble',.005); 
-for x in (5.5,5.92):
-    for y in (2.3,3.07): box(x,y,.015,x+.03,y+.03,.30,'negro')
-box(6.74,1.75,.18,7.13,3.55,.50,'roble',.005); box(7.08,1.93,1.0,7.13,3.38,1.82,'negro',.004)
+_glb = {}
+def poner(n, x, y, z=0, giro=0, esc=1):
+    """ubica un modelo de recursos/ (x, y del plano, giro en grados)"""
+    from mathutils import Matrix
+    if n not in _glb:
+        antes = set(sc.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(REC, n+'.glb')); bpy.context.view_layer.update(); nuevos = [o for o in sc.objects if o not in antes]
+        _glb[n] = [(o.data, o.matrix_world.copy()) for o in nuevos if o.type == 'MESH']
+        for o in nuevos: bpy.data.objects.remove(o)
+    T = Matrix.Translation((x,-y,z)) @ Matrix.Rotation(math.radians(giro),4,'Z') @ Matrix.Scale(esc,4)
+    for d, mw in _glb[n]:
+        o = bpy.data.objects.new(n, d); o.matrix_world = T @ mw; sc.collection.objects.link(o)
+poner('sofa.two-seat',4.62,2.70,giro=-90); poner('table.coffee-rect',5.78,2.70); poner('cabinet.wood-modern',6.87,2.65,giro=-90)
+box(7.08,1.93,1.0,7.13,3.38,1.82,'negro',.004)
+poner('decor.books',6.87,3.35,.68,-90); poner('plant.table',6.87,1.75,.68); poner('decor.vase-ceramic',5.78,2.45,.39); poner('plant.floor-tall',6.80,.75)
+poner('stool.bar-metal',3.42,5.95,0,90,.92); poner('stool.bar-metal',3.42,6.52,0,90,.92); poner('plant.table',.95,6.95,hm); poner('plant.table',.45,5.45,hm)
 tx, ty = 5.45, 5.55
 box(tx-.45,ty-.85,.72,tx+.45,ty+.85,.76,'roble',.006)
 for a in (-.38,.33):
     for b in (-.78,.73): box(tx+a,ty+b,0,tx+a+.05,ty+b+.05,.72,'negro')
-def silla(x, y, d):
-    box(x-.21,y-.21,.44,x+.21,y+.21,.48,'roble',.01); xb = x+d*.20; box(min(xb,xb-d*.03),y-.21,.62,max(xb,xb-d*.03),y+.21,.84,'roble',.01)
-    for a in (-.19,.17):
-        for b in (-.19,.17): box(x+a,y+b,0,x+a+.022,y+b+.022,.84 if (a>0) == (d>0) else .44,'negro')
-for y in (ty-.48,ty+.05,ty+.55): silla(tx-.62,y,-1); silla(tx+.62,y,1)
-for y in (ty-.45,ty+.45): cyl(tx,y,1.62,1.84,.11,'negro'); cyl(tx,y,1.615,1.62,.09,'luz'); cyl(tx,y,1.84,CIEL,.004,'negro',8)
+def silla(x, y, d):          # asiento y respaldo de madera curvada, patas de hierro
+    box(x-.22,y-.22,.44,x+.22,y+.22,.465,'roble',.011); xb = x+d*.215
+    n = 10; v = []
+    for t in (0,.022):
+        for i in range(n+1):
+            q = -1+2*i/n; v += [(xb+d*(t-.05*q*q),y+q*.22,.63),(xb+d*(t+.02-.05*q*q),y+q*.22,.85)]
+    m2 = 2*(n+1); f = [(2*i,2*i+1,2*i+3,2*i+2) for i in range(n)]+[(m2+2*i,m2+2*i+2,m2+2*i+3,m2+2*i+1) for i in range(n)]+[(2*i+k,2*i+2+k,m2+2*i+2+k,m2+2*i+k) for i in range(n) for k in (0,1)]+[(0,1,m2+1,m2),(2*n,2*n+1,m2+2*n+1,m2+2*n)]
+    mesh('respaldo',v,f,'roblev',.004)
+    for a in (-1,1):
+        for b in (-1,1): r = a == d; tubo((x+a*.18,y+b*.18,.44),(x+a*.215,y+b*.205,0)); r and tubo((x+a*.18,y+b*.16,.44),(xb+d*.004,y+b*.15,.80))
+def tubo(p, q, r=.009, m='negro'):
+    a, b = Vector((p[0],-p[1],p[2])), Vector((q[0],-q[1],q[2])); bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=(b-a).length,location=(a+b)/2,vertices=12); o = bpy.context.object
+    o.rotation_euler = (b-a).to_track_quat('Z','Y').to_euler(); o.data.materials.append(M[m])
+    for f in o.data.polygons: f.use_smooth = len(f.vertices) == 4
+for y in (ty-.55,ty,ty+.55): silla(tx-.60,y,-1); silla(tx+.60,y,1)
+poner('decor.vase-ceramic',tx,ty,.76); poner('light.pendant-modern',tx,ty-.45,CIEL-.76,0,.8); poner('light.pendant-modern',tx,ty+.45,CIEL-.76,0,.8)
+for y in (ty-.45,ty+.45): l = bpy.data.lights.new('foco','POINT'); l.energy = 9; l.color = (1,.78,.55); l.shadow_soft_size = .1; o = bpy.data.objects.new('foco',l); o.location = (tx,-y,1.80); sc.collection.objects.link(o)
+def cortina(axis, u0, u1, c, z0, z1, m='cortina'):
+    n = int((u1-u0)/.012); P = [(u0+(u1-u0)*i/n, c+.035*math.sin(i*.62)+.012*math.sin(i*.23)) for i in range(n+1)]; P = P if axis == 'x' else [(b, a) for a, b in P]
+    o = mesh('cortina',[(a,b,z0) for a,b in P]+[(a,b,z1) for a,b in P],[(i,i+1,n+2+i,n+1+i) for i in range(n)],m)
+    for q in o.data.polygons: q.use_smooth = True
+cortina('x',4.72,5.05,.52,.02,2.35); cortina('x',6.45,6.78,.52,.02,2.35); box(4.65,.51,2.35,6.85,.53,2.37,'negro')
+cortina('x',3.95,4.45,Y1+.12,N2+.02,N2+2.4); cortina('x',5.75,6.25,Y1+.12,N2+.02,N2+2.4); cortina('x',.75,1.15,H-E-.12,N2+.75,N2+2.2)
+for a in ((W-E-.02,RET+E,W-E,PB1[0]),(W-E-.02,PB1[1],W-E,H-E),(XM+E,RET+E,P1[0],RET+E+.02),(P1[1],RET+E,W-E,RET+E+.02),(4.80,H-E-.02,W-E,H-E),(2.80,2.05,2.82,2.90),(2.80,3.70,2.82,4.35)): box(a[0],a[1],0,a[2],a[3],.08,'blanco',n='zocalo')
 # cama hab 1
-box(4.5,5.0,N2+.05,6.1,7.05,N2+.30,'roble',.01); box(4.52,5.02,N2+.30,6.08,7.0,N2+.55,'blanco',.05)
+box(4.5,5.0,N2+.05,6.1,7.05,N2+.30,'roble',.01); box(4.52,5.02,N2+.30,6.08,7.0,N2+.55,'sabana',.06)
 # ---------- galería ----------
 GX, GY = W+3.5, H+3.0
 box(W,.30,-.14,GX,GY,-.02,'hormigon',n='galeria'); box(E,H,-.14,W,GY-E,-.02,'hormigon',n='galeria'); box(.60,GY-E,-.14,W,GY,-.02,'hormigon',n='galeria')
@@ -259,41 +335,57 @@ for a in (p0+.62,p1-.66): box(E+.02,a,3.6,E+.06,a+.04,3.7,'negro')
 for i in range(30): box(E+.12,p0+.18+i*.05,1.08,xp-.05,p0+.188+i*.05,1.088,'inox')
 # barra con bacha y lavarropas
 bx = E+.70+1.10
-box(bx+.02,p0+.02,-.02,bx+.58,p1-.02,.87,'roble'); box(bx,p0,.87,bx+.60,p1,.90,'mesada',.003)
+box(bx+.02,p0+.02,-.02,bx+.58,p1-.02,.87,'roblev'); box(bx,p0,.87,bx+.60,p1,.90,'mesada',.003)
 box(bx+.10,p1-.65,.899,bx+.50,p1-.15,.905,'inox',.002); cyl(bx+.52,p1-.40,.90,1.15,.012,'negro'); box(bx+.34,p1-.412,1.14,bx+.52,p1-.388,1.16,'negro')
 box(E+.05,H+.05,-.02,E+.65,H+.65,.83,'blanco',.01); o = cyl(0,0,0,.01,.18,'negro'); o.rotation_euler = (0,math.pi/2,0); o.location = (E+.653,-(H+.35),.42)
+poner('outdoor.table-set',9.2,3.0,-.02,20); poner('plant.floor-02',W+.45,4.2,-.02); poner('plant.floor-tall',5.25,H+.40,-.02)
 # ---------- terreno ----------
 mesh('terreno',[(-900,-900,-.15),(900,-900,-.15),(900,900,-.15),(-900,900,-.15)],[(0,1,2,3)],'pasto')
 box(3.45,-7,-.15,4.55,RET,-.07,'hormigon',n='vereda')
 import random; random.seed(4)
-for x, y, h in ((-9,-1,7),(-12,8,9),(-7,20,8),(3,27,9),(13,25,8),(24,17,9),(25,3,8),(-15,-9,8),(-3,31,10),(19,30,10)):
-    cyl(x,y,-.2,h*.55,.16,'tronco',10)
-    for _ in range(14):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=h*random.uniform(.12,.2), location=(x+random.uniform(-1.2,1.2),-y+random.uniform(-1.2,1.2),h*random.uniform(.5,.9)))
-        o = bpy.context.object; o.data.materials.append(M['hoja']); t = bpy.data.textures.new('t','CLOUDS'); t.noise_scale = .22
-        d = o.modifiers.new('d','DISPLACE'); d.texture = t; d.strength = .9
-        for q in o.data.polygons: q.use_smooth = True
+def libre(x, y, g=.0):     # fuera de la casa, la galería y la vereda
+    return not (-g < x < GX+g and .30-g < y < GY+g) and not (-g < x < 3.15+g and -.03-g < y < 1) and not (3-g < x < W+g and .25-g < y < 1) and not (3.45-g < x < 4.55+g and -7-g < y < .3)
+def mata(k, lado=.25, n=150):
+    vs, fs = [], []
+    for _ in range(n):
+        x, y, a = random.uniform(0,lado), random.uniform(0,lado), random.uniform(0,6.3); h = random.uniform(.025,.065); w_ = random.uniform(.0016,.003); c, s_ = math.cos(a), math.sin(a); q = h*random.uniform(.2,.9); i = len(vs)
+        vs += [(x-w_*s_,y+w_*c,0),(x+w_*s_,y-w_*c,0),(x+q*.35*c-w_*.8*s_,y+q*.35*s_+w_*.8*c,h*.62),(x+q*.35*c+w_*.8*s_,y+q*.35*s_-w_*.8*c,h*.62),(x+q*c,y+q*s_,h)]; fs += [(i,i+1,i+3,i+2),(i+2,i+3,i+4)]
+    me = bpy.data.meshes.new('mata'); me.from_pydata([(x-lado/2,y-lado/2,z) for x,y,z in vs],[],fs); me.materials.append(M['brizna']); return me
+Q = [([],[]) for _ in range(5)]; g_ = .22; xs = [-16+i*g_ for i in range(int(48/g_))]; ys = [-17+i*g_ for i in range(int(52/g_))]
+for x in xs:
+    for y in ys:
+        if not libre(x, y, .10): continue
+        vs, fs = random.choice(Q); a = random.uniform(0,6.3); e = .5*random.uniform(.85,1.25); i = len(vs)
+        vs += [(x+random.uniform(-.04,.04)+e*(c*math.cos(a)-d*math.sin(a)),-y+e*(c*math.sin(a)+d*math.cos(a)),-.15) for c,d in ((-1,-1),(1,-1),(1,1),(-1,1))]; fs.append((i,i+1,i+2,i+3))
+for k, (vs, fs) in enumerate(Q):
+    me = bpy.data.meshes.new('siembra'); me.from_pydata(vs,[],fs); p_ = bpy.data.objects.new('siembra',me); sc.collection.objects.link(p_); h_ = bpy.data.objects.new('mata',mata(k)); sc.collection.objects.link(h_); h_.parent = p_
+    p_.instance_type = 'FACES'; p_.use_instance_faces_scale = True; p_.show_instancer_for_render = False
+ARB = ('fresno','roble','alamo')
+for x, y, n, e in ((-9,-1,'fresno',.115),(-12,9,'roble',.15),(-8,21,'fresno',.13),(4,28,'roble',.16),(14,27,'alamo',.13),(26,16,'fresno',.13),(27,2,'alamo',.13),(-16,-10,'roble',.14)): poner(n,x,y,-.2,random.uniform(0,360),e)
+for i in range(110):       # arboleda del fondo
+    a, d = random.uniform(0,2*math.pi), random.uniform(42,95); poner(random.choice(ARB),5+d*math.cos(a),4+d*math.sin(a),-.3,random.uniform(0,360),random.uniform(.10,.19))
+for x, y, e in [(x+dx,y+dy,e*k) for x,y,e in ((1.0,-.65,.026),(2.2,-.7,.022),(5.4,-.55,.02),(6.6,-.6,.024),(-.7,2.2,.03),(-.75,4.2,.034),(-.7,6.3,.028)) for dx,dy,k in ((0,0,1),(.18,-.12,.8),(-.2,-.05,.75),(.05,-.2,.6))]: poner('arbusto',x,y,-.16,random.uniform(0,360),e)
 # ---------- luz ----------
 w = bpy.data.worlds.new('cielo'); sc.world = w; w.use_nodes = True; nt = w.node_tree
-bg = next(q for q in nt.nodes if q.type == 'BACKGROUND'); sk = nt.nodes.new('ShaderNodeTexSky')
-sk.sky_type = 'MULTIPLE_SCATTERING' if 'MULTIPLE_SCATTERING' in sk.bl_rna.properties['sky_type'].enum_items else 'NISHITA'
-sk.sun_disc = False; sk.sun_elevation = math.radians(38); nt.links.new(sk.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .12
-sun = bpy.data.objects.new('sol', bpy.data.lights.new('sol','SUN')); sun.data.energy = 3.2; sun.data.angle = .01; sun.data.color = (1,.93,.82); sc.collection.objects.link(sun)
+bg = next(q for q in nt.nodes if q.type == 'BACKGROUND'); sk = nt.nodes.new('ShaderNodeTexEnvironment'); sk.image = bpy.data.images.load(os.path.join(REC,'sky.exr')); sk.interpolation = 'Cubic'
+mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], sk.inputs[0])
+mn = nt.nodes.new('ShaderNodeVectorMath'); mn.operation = 'MINIMUM'; mn.inputs[1].default_value = (3,3,3); nt.links.new(sk.outputs[0], mn.inputs[0]); nt.links.new(mn.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0   # el sol lo pone la lámpara
+sun = bpy.data.objects.new('sol', bpy.data.lights.new('sol','SUN')); sun.data.energy = 4.0; sun.data.angle = .01; sun.data.color = (1,.93,.82); sc.collection.objects.link(sun)
 def soles(ax, el):
-    d = Vector((math.cos(el)*math.cos(ax), -math.cos(el)*math.sin(ax), math.sin(el))); sun.rotation_euler = d.to_track_quat('Z','Y').to_euler()
+    d = Vector((math.cos(el)*math.cos(ax), -math.cos(el)*math.sin(ax), math.sin(el))); sun.rotation_euler = d.to_track_quat('Z','Y').to_euler(); mp.inputs['Rotation'].default_value = (0,0,ax-math.radians(34))
 def area(x, y, z, sx, sy, e):
-    l = bpy.data.lights.new('a','AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = e; l.color = (1,.9,.78)
+    l = bpy.data.lights.new('a','AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = e; l.color = (1,.95,.88)
     o = bpy.data.objects.new('a', l); o.location = (x,-y,z); sc.collection.objects.link(o); o.visible_camera = False
-for a in ((5.2,2.6,2.57,1.5,1.5,28),(5.2,5.6,2.57,1.2,1.2,18),(1.5,5.9,2.57,1.2,1.0,18),(1.5,8.9,2.57,1,1,14)): area(*a)
+for a in ((5.2,2.6,2.57,1.5,1.5,10),(5.2,5.6,2.57,1.2,1.2,10),(1.5,5.9,2.57,1.2,1.0,14)): area(*a)
 # ---------- vistas ----------  (cámara, mira, lente mm, exposición, azimut del sol, elevación)
 VISTAS = {
- 'frente': ((13.5,-10.5,1.7),(5.0,3.0,2.7),30,.0,-60,38),
- 'fondo': ((16.0,17.5,2.2),(5.2,6.6,2.3),30,.0,50,38),
- 'aerea': ((17,17,12),(5.0,5.2,1.6),33,.0,40,48),
- 'living': ((5.0,9.0,1.5),(4.85,1.0,1.18),25,1.7,60,35,2.0),    # último valor: corte de cámara (saca la pared de atrás)
- 'cocina': ((9.1,5.15,1.5),(1.0,5.25,1.15),25,1.7,60,35,2.1),
- 'planta': ((3.65,3.65,14),(3.65,3.65,0),0,.7,60,60,11.9),        # desde arriba, cortada a 2,10 m
- 'parrilla': ((6.6,9.3,1.6),(.6,8.6,1.25),21,1.3,60,30),
+ 'frente': ((13.5,-10.5,1.7),(5.0,3.0,2.7),30,.75,-60,38),
+ 'fondo': ((16.0,17.5,2.2),(5.2,6.6,2.3),30,.85,50,38),
+ 'aerea': ((17,17,12),(5.0,5.2,1.6),33,.7,40,48),
+ 'living': ((5.0,9.0,1.45),(4.85,1.0,1.25),25,2.3,-68,36,2.0),    # último valor: corte de cámara (saca la pared de atrás)
+ 'cocina': ((9.1,5.15,1.5),(1.0,5.25,1.15),25,2.3,-68,36,2.55),
+ 'planta': ((3.65,3.65,14),(3.65,3.65,0),0,1.2,60,60,11.9),        # desde arriba, cortada a 2,10 m
+ 'parrilla': ((7.6,9.35,1.55),(.6,8.7,1.35),24,1.5,60,30),
 }
 args = sys.argv[1:]; out = args.pop(0); opt = lambda k, d: int(args.pop(args.index(k)+1)) if k in args else d
 ns, an = opt('--muestras', 96), opt('--ancho', 1600)
@@ -306,6 +398,8 @@ for n in views:
     if not top: cam.data.lens = l
     for o in sc.objects: o.hide_render = top and o.type == 'MESH' and min((o.matrix_world @ Vector(c)).z for c in o.bound_box) > 1.6
     cam.location = (p[0],-p[1],p[2])
+    recta = n not in ('planta','aerea'); dh = math.dist(p[:2],t[:2]); cam.data.shift_y = (t[2]-p[2])/dh*l/36 if recta else 0
+    if recta: t = (t[0],t[1],p[2])
     cam.rotation_euler = (Vector((t[0],-t[1],t[2]))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.clip_start = ck[0] if ck else .05
     if top: cam.rotation_euler = (0,0,0)
     soles(math.radians(az), math.radians(el)); sc.view_settings.exposure = ex
