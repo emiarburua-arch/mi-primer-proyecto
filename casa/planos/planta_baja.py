@@ -94,7 +94,7 @@ rect(1.13,1.43,2.6,1.75,f='#fff',s='none'); text(1.87,1.56,'2.º tramo por arrib
 # viga y zona marcada
 for v in (2.97,3.15): line(v,RET+E if v>9 else BY1,v,H-E,w=.15,s='#70777d',d='2 1')
 text(3.09,4.95,'viga',1.8,c='#555d63',r=-90)
-rect(W-E-.07,1.75,W-E-.01,3.55,f='#d9534a',s='none'); text(W-E-.17,2.65,'zona marcada en rojo (¿TV?)',2,c=EST,r=-90)
+rect(W-E-.07,1.75,W-E-.01,3.55,f='#d9534a',s='none'); text(W-E-.17,2.65,'TV',2.6,b=700,r=-90)
 # cocina
 g='#eceff0'
 o.append(f'<path d="M{X(E)} {Y(5.2)} H{X(.75)} V{Y(6.55)} H{X(2.55)} V{Y(6.25)} H{X(3.15)} V{Y(H-E)} H{X(E)}Z" fill="{g}" stroke="{INK}" stroke-width=".25"/>')
@@ -127,7 +127,7 @@ dimh(-.38,[0]+side('E')+[XS]+side('F')+[W]); dimh(-.75,[0,XS,W])
 dimh(GY+.4,[0]+side('C')+[W]); dimh(GY+.75,[0,E,W-E,W],INK)
 dimv(W+.45,[RET]+side('D')+[H]); dimv(-.48,[0]+side('I')+[H]); dimv(-.9,[0,E,H-E,H],INK)
 # rótulo y planilla
-mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 4 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
+mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 5 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
 L=288; y=22
 def row(c,b=400,col=INK):
     for xx,t in zip((0,12,64),c): mm(L+xx,y,t,2.45,b=b,c=col)
