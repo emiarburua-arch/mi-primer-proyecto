@@ -32,6 +32,7 @@ rect(XM+E, RET, W, Y1-E, f='#f4f1ea', s='none')
 # muros exteriores
 wall(0,0,XM+E,E); wall(0,0,E,H); wall(0,H-E,W,H); wall(W-E,Y1-E,W,H)
 wall(XM,0,XM+E,H-E); wall(XM,Y1-E,W,Y1)
+MED.add((4.10,6.10))
 # baranda de mampostería del balcón y columna de esquina
 rect(XM+E,RET,W-E,RET+E,f='#cfd4d7',w=.25); rect(W-E,RET,W,Y1-E,f='#cfd4d7',w=.25)
 wall(W-.25,RET,W,RET+E); wall(W-E,RET,W,.70)
@@ -39,11 +40,13 @@ wall(W-.25,RET,W,RET+E); wall(W-E,RET,W,.70)
 wall(E,S0,XB+T,BA0,f=TAB); wall(XB,S0,XB+T,BA1,f=TAB); wall(E,BA1,XM,BA1+T,f=TAB)
 # aberturas
 win(.35,.85,0,True,'V9',(.6,-.13)); win(2.35,2.85,0,True,'V10',(2.6,-.13))
-win(4.25,6.25,Y1-E,True,'V11',(5.25,Y1+.2))
-win(6.10,6.80,W-E,False,'V12',(W-.42,6.35)); win(6.15,6.85,H-E,True,'V13',(6.4,H-.34))
-win(.75,2.25,H-E,True,'V14',(1.5,H-.34)); win(2.95,3.55,0,False,'V15',(-.17,3.25))
-door(XM+E,2.90,XM+E,2.15,XM+E+.75,2.90,(XM,2.15,XM+E,2.90),'P3',(3.95,2.25))
-door(XM+E,4.05,XM+E,3.25,XM+E+.80,4.05,(XM,3.25,XM+E,4.05),'P4',(4.05,3.55))
+rect(4.10,Y1-E,6.10,Y1,f='#fff',w=.2)
+line(4.10,Y1-E*.65,5.14,Y1-E*.65,s=BLU,w=.6); line(5.06,Y1-E*.35,6.10,Y1-E*.35,s=BLU,w=.6); tag(5.10,Y1+.2,'V11')
+dimh(Y1+1.15,[XM+E,4.10,6.10,W-E])
+win(6.25,6.95,W-E,False,'V12',(W-.42,6.45)); win(6.25,6.95,H-E,True,'V13',(6.45,H-.34))
+win(.70,2.20,H-E,True,'V14',(1.45,H-.34)); win(3.05,3.65,0,False,'V15',(-.17,3.35))
+door(XM+E,2.20,XM+E,2.95,XM+E+.75,2.20,(XM,2.20,XM+E,2.95),'P3',(3.95,2.05))
+door(XM+E,4.00,XM+E,3.20,XM+E+.80,4.00,(XM,3.20,XM+E,4.00),'P4',(4.05,3.55))
 door(2.92,BA1+T,2.17,BA1+T,2.92,BA1+T+.75,(2.17,BA1,2.92,BA1+T),'P5',(2.2,4.95))
 door(XB,4.05,XB,3.35,XB-.70,4.05,(XB,3.35,XB+T,4.05),'P6',(1.2,3.62),PRO)
 # escalera
@@ -63,18 +66,18 @@ text(5.3,1.55,'BALCÓN',4.2,b=700); text(5.3,1.80,'≈ 2,80 × 4,00 m',2.3)
 text(5.2,-.05,'FRENTE',2.4,b=700); text(5.2,.35,'antepecho',1.7,c='#555d63')
 # cotas
 MED.update({(.35,.85),(2.35,2.85)}); dimh(-.38,[0,.35,.85,2.35,2.85,XM+E]); dimh(-.38,[XM+E,W])
-MED.update({(.75,2.25),(6.15,6.85),(6.10,6.80),(2.95,3.55),(E,XB),(XB+T,XM),(XM+E,W-E),(Y1,H-E),(BA0,BA1)})
-dimh(H+.4,[0,.75,2.25,6.15,6.85,W]); dimh(H+.8,[0,E,XM,XM+E,W-E,W]); dimh(H+1.15,[E,W-E],INK)
-dimv(-.48,[0,2.95,3.55,H]); dimv(-.9,[0,E,S0,BA0,BA1,BA1+T,H-E,H])
-dimv(W+.45,[RET,Y1-E,Y1,H-E,H]); dimv(W+.85,[Y1,6.10,6.80,H])
+MED.update({(.70,2.20),(6.25,6.95),(3.05,3.65),(4.10,6.10),(E,XB),(XB+T,XM),(XM+E,W-E),(Y1,H-E),(BA0,BA1)})
+dimh(H+.4,[0,.70,2.20,6.25,6.95,W]); dimh(H+.8,[0,E,XM,XM+E,W-E,W]); dimh(H+1.15,[E,W-E],INK)
+dimv(-.48,[0,3.05,3.65,H]); dimv(-.9,[0,E,S0,BA0,BA1,BA1+T,H-E,H])
+dimv(W+.45,[RET,Y1-E,Y1,H-E,H]); dimv(W+.85,[Y1,6.25,6.95,H])
 # rótulo y planilla
-mm(10,11,'PLANTA ALTA',5.4,b=700); mm(10,16,'Borrador 2 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
+mm(10,11,'PLANTA ALTA',5.4,b=700); mm(10,16,'Borrador 4 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
 L=226; y=22
 mm(L,11,'Aberturas',4,b=700); mm(L,16,'Ancho × alto. En naranja, lo estimado; en verde, propuesto',2.6,c=EST)
 def row(c,b=400,col=INK):
     mm(L,y,c[0],2.45,b=b); mm(L+15,y,c[1],2.45,b=b); mm(L+76,y,c[2],2.45,b=b,c=col)
 row(('Cód.','Tipo','Medida (m)'),700)
-for c in [('V9 V10','Paños verticales, escalera','0,50 × 1,50'),('V11','Ventana hab. 1 al balcón','2,00 × 2,00'),
+for c in [('V9 V10','Paños verticales, escalera','0,50 × 1,50'),('V11','Corrediza hab. 1 al balcón, hasta el piso','2,00 × 2,00'),
  ('V12','Ventana vertical hab. 1, lateral','0,70 × 1,40'),('V13','Ventana vertical hab. 1, fondo','0,70 × 1,40'),
  ('V14','Corrediza hab. 2, fondo','1,50 × 1,00'),('V15','Ventana del baño','0,60 × 0,40'),
  ('P3','Puerta pasillo – balcón','0,75 × 2,05'),('P4','Puerta hab. 1','0,80 × 2,05'),('P5','Puerta hab. 2','0,75 × 2,05'),
@@ -93,8 +96,8 @@ par(['Hab. 2: lo que queda después de restar hab. 1 y paredes.'])
 par(['Las paredes coinciden con las de la planta baja.'])
 y+=7; mm(L,y,'Confirmar',4,b=700); y+=1.5
 par(['1. Por dónde se entra al baño (P6).'])
-par(['2. Si V11 llega al piso y se usa para salir al balcón.'])
-par(['3. Que V14 (1,50 × 1,00) sea la de la habitación 2.'])
+par(['2. Altura libre en el lado más bajo del techo (hab. 2 y baño):','    por las fotos, unos 2,45 m. Define el cielorraso.'])
+par(['3. Baño: si los 2,00 m van a lo largo del pasillo o a lo ancho.'])
 par(['4. Qué baranda lleva la escalera (línea naranja gruesa).'])
 par(['5. Altura del antepecho del balcón.'])
 svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Liberation Sans, Arial, sans-serif"><rect width="420" height="297" fill="#fff"/>{"".join(o)}</svg>'
