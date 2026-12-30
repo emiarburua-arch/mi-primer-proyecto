@@ -9,7 +9,7 @@ BY1 = H-E-2.80             # cocina 3,00 x 2,80 interior
 BY0 = BY1-T-2.00-T
 S1 = E+(BY0-E)/2           # la escalera ocupa el resto: dos tramos iguales
 # barra: a la altura de la mesada; largo desde la pared del fondo, mueble + vuelo para sentarse
-BL, BM, BV, HM = 1.80, .60, .30, .90
+BL, BM, BV, HM = 1.50, .60, .30, .90
 B1 = E+3.00; B0 = B1-BV-BM; BYI = H-E-BL
 PRO = '#2e7d4f'
 # id: (lado, desde, hasta, tipo)
@@ -104,7 +104,7 @@ rect(W-E-.07,1.75,W-E-.01,3.55,f='#d9534a',s='none'); text(W-E-.17,2.65,'TV',2.6
 g='#eceff0'
 o.append(f'<path d="M{X(E)} {Y(5.2)} H{X(.75)} V{Y(6.55)} H{X(B0)} V{Y(BYI)} H{X(B1)} V{Y(H-E)} H{X(E)}Z" fill="{g}" stroke="{INK}" stroke-width=".25"/>')
 line(B1-BV,BYI,B1-BV,H-E,w=.2,d='1 .7')
-for c in (BYI+.32, BYI+.92): o.append(f'<circle cx="{X(B1+.17)}" cy="{Y(c)}" r="3.6" fill="#fff" stroke="{INK}" stroke-width=".25"/>')
+for c in (BYI+.28, BYI+.83): o.append(f'<circle cx="{X(B1+.17)}" cy="{Y(c)}" r="3.6" fill="#fff" stroke="{INK}" stroke-width=".25"/>')
 text(B0+.33,(BYI+H-E)/2,'BARRA',2.7,b=700,r=-90); text(B0+.48,(BYI+H-E)/2,f'altura {num(HM)} m',1.9,c=PRO,r=-90)
 dimv(3.85,[BY1,BYI,H-E],PRO)
 rect(E+.04,4.41,.83,5.09,w=.25,d='1 .7'); text(.49,4.78,'heladera',2)
@@ -136,7 +136,7 @@ dimh(-.38,[0]+side('E')+[XS]+side('F')+[W]); dimh(-.75,[0,XS,W])
 dimh(GY+.4,[0]+side('C')+[W]); dimh(GY+.75,[0,E,W-E,W],INK)
 dimv(W+.45,[RET]+side('D')+[H]); dimv(-.48,[0]+side('I')+[H]); dimv(-.9,[0,E,H-E,H],INK)
 # rótulo y planilla
-mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 7 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
+mm(10,11,'PLANTA BAJA',5.4,b=700); mm(10,16,'Borrador 8 · escala 1:50 en A3 (imprimir al 100 %)',2.6,c='#555d63')
 L=288; y=22
 def row(c,b=400,col=INK):
     for xx,t in zip((0,12,64),c): mm(L+xx,y,t,2.45,b=b,c=col)
@@ -156,7 +156,7 @@ def par(ls,c=INK):
 y+=1.5
 par(['Negro: medidas que diste (algunas aproximadas).'])
 par(['Naranja: estimado por fotos y croquis.','No usar para construir ni encargar muebles.'],EST)
-par(['Verde: propuesta de diseño (barra 1,80 × 0,90 m,','con 0,30 m de vuelo para dos banquetas).'],PRO)
+par(['Verde: propuesta de diseño (barra 1,50 × 0,90 m,','con 0,30 m de vuelo para dos banquetas).'],PRO)
 par(['Paredes de 0,15 m. Interior 7,00 × 7,00 m;','exterior 7,30 × 7,30 m.'])
 par(['Escalera: 1,90 m de profundidad por descarte','(7,00 menos cocina, baño y dos paredes).'])
 y+=7; mm(L,y,'Medir primero',4,b=700); y+=1.5
